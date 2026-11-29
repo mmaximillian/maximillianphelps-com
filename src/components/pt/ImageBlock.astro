@@ -1,0 +1,9 @@
+---
+import Img from '../Img.astro';
+interface Props { node: any }
+const { node } = Astro.props;
+---
+<figure class:list={['figure', { 'is-wide': node.wide }]}>
+  <Img image={node} />
+  {node.caption && <figcaption>{node.caption}</figcaption>}
+</figure>

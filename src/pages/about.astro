@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Body from '../components/Body.astro';
+import { getAbout } from '../lib/content';
+import { prepareBody } from '../lib/pt';
+
+const about = await getAbout();
+const { body } = prepareBody(about.body);
+---
+<Base title={about.title} description={about.description ?? undefined}>
+  <div class="container">
+    <header class="page-header"><h1>{about.title}</h1></header>
+    {about.isPlaceholder && <p class="placeholder-banner"><strong>Placeholder.</strong> Replace this page in Sanity → About.</p>}
+    <div class="prose"><Body value={body} /></div>
+  </div>
+</Base>

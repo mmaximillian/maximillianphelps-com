@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import PreviewShell from '../../components/PreviewShell.astro';
+import { previewToken } from '../../lib/preview-guard';
+import { getPreviewClient } from '../../lib/sanity';
+
+export const prerender = false;
+
+const token = await previewToken(Astro);
+if (!token) return new Response('Open drafts from the Studio’s Presentation tab to preview them.', { status: 401 });
+const essays = await getPreviewClient(token).fetch<{ title: string; slug: string; status: string }[]>(
+  `*[_type == "essay" && defined(slug.current)] | order(coalesce(publishedAt, _updatedAt) desc){ title, "slug": slug.current, status }`,
+);
+---
+<Base title="[Preview] All essays" noindex>
+  <PreviewShell slot="top" />
+  <div class="container">
+    <header class="page-header"><h1>All essays, including drafts</h1></header>
+    <ul class="essay-list">
+      {essays.map((e) => (
+        <li><a href={`/preview/essays/${e.slug}/`}><h3>{e.title || 'Untitled'}</h3><p class="meta">{e.status ?? 'draft'}</p></a></li>
+      ))}
+    </ul>
+  </div>
+</Base>

@@ -1,0 +1,78 @@
+---
+import Body from './Body.astro';
+import Footnotes from './Footnotes.astro';
+import Toc from './Toc.astro';
+import Img from './Img.astro';
+import { prepareBody, readingMinutes, shouldShowToc } from '../lib/pt';
+import { formatDate } from '../lib/format';
+import { renderMermaid } from '../lib/mermaid';
+import type { Essay } from '../lib/types';
+
+interface Props { essay: Essay }
+const { essay } = Astro.props;
+const { body, headings, footnotes, words } = prepareBody(essay.body);
+const minutes = readingMinutes(words);
+const showToc = shouldShowToc(essay.toc, headings);
+// Pre-render diagrams now (results are cached) so we only ship the client fallback when one failed.
+const diagrams = await Promise.all(body.filter((b) => b._type === 'mermaid' && b.code).map((b) => renderMermaid(b.code.trim())));
+const hasClientMermaid = diagrams.some((d) => d === null);
+---
+<article class="container" data-essay={essay.slug}>
+  <header class="essay-header">
+    {essay.isPlaceholder && (
+      <p class="placeholder-banner"><strong>Placeholder essay.</strong> This sample exists to show every block type. It is not real content and will disappear once the site reads from Sanity.</p>
+    )}
+    <h1>{essay.title}</h1>
+    <p class="summary">{essay.summary}</p>
+    <p class="meta">
+      <time datetime={essay.publishedAt}>{formatDate(essay.publishedAt)}</time>
+      <span aria-hidden="true"> · </span>{minutes} min read
+      {essay.updatedAt && <><span aria-hidden="true"> · </span>Updated <time datetime={essay.updatedAt}>{formatDate(essay.updatedAt)}</time></>}
+    </p>
+  </header>
+
+  {essay.cover?.asset && (
+    <figure class="figure cover is-wide">
+      <Img image={essay.cover} eager />
+      {essay.cover.caption && <figcaption>{essay.cover.caption}</figcaption>}
+    </figure>
+  )}
+
+  {showToc && <Toc headings={headings} />}
+
+  <div class="prose">
+    <Body value={body} />
+  </div>
+
+  <Footnotes footnotes={footnotes} />
+
+  <footer class="essay-end">
+    {essay.tags && essay.tags.length > 0 && <p>Filed under {essay.tags.join(', ')}.</p>}
+    <p><a href="/">← All essays</a></p>
+  </footer>
+</article>
+
+{hasClientMermaid && (
+  <script>
+    // Fallback only: if diagrams could not be pre-rendered at build time, render them in the browser.
+    const blocks = document.querySelectorAll<HTMLElement>('pre[data-mermaid]');
+    if (blocks.length) {
+      import('mermaid').then(({ default: mermaid }) => {
+        const dark = document.documentElement.dataset.theme === 'dark' ||
+          (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+        mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict', fontFamily: "'Literata Variable', Georgia, serif" });
+        blocks.forEach(async (el, i) => {
+          try {
+            const { svg } = await mermaid.render(`mm-client-${i}`, el.textContent ?? '');
+            const div = document.createElement('div');
+            div.className = 'mermaid-svg';
+            div.setAttribute('role', 'img');
+            div.setAttribute('aria-label', el.getAttribute('aria-label') ?? 'Diagram');
+            div.innerHTML = svg;
+            el.replaceWith(div);
+          } catch { /* leave the source visible */ }
+        });
+      });
+    }
+  </script>
+)}

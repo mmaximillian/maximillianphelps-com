@@ -1,0 +1,8 @@
+---
+interface Props { node: { text?: string; attribution?: string } }
+const { node } = Astro.props;
+---
+<blockquote class="pull-quote">
+  <p>{node.text}</p>
+  {node.attribution && <footer>— {node.attribution}</footer>}
+</blockquote>

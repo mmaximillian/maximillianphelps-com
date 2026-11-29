@@ -1,0 +1,21 @@
+---
+import { imageAttrs } from '../lib/image';
+import type { SanityImage } from '../lib/types';
+
+interface Props { image: SanityImage; sizes?: string; maxWidth?: number; eager?: boolean }
+const { image, sizes = '(min-width: 52rem) 52rem, 100vw', maxWidth = 1600, eager = false } = Astro.props;
+const { src, srcset, width, height } = imageAttrs(image, maxWidth);
+---
+{src && (
+  <img
+    src={src}
+    srcset={srcset}
+    sizes={srcset ? sizes : undefined}
+    width={width}
+    height={height}
+    alt={image.alt ?? ''}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+    fetchpriority={eager ? 'high' : undefined}
+  />
+)}

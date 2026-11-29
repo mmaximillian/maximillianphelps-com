@@ -1,0 +1,13 @@
+---
+// Wraps draft-preview pages: a visible bar, and Sanity's live-refresh bridge when shown inside the Studio.
+---
+<div class="preview-bar" slot="top" role="status">
+  Draft preview, not public. <a href="/api/preview/disable">Exit preview</a>
+</div>
+<script>
+  import { enableVisualEditing } from '@sanity/visual-editing';
+  // Only when embedded in the Studio's Presentation tool.
+  if (window.self !== window.top) {
+    enableVisualEditing({ refresh: () => new Promise<void>(() => window.location.reload()) });
+  }
+</script>

@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import EssayView from '../../components/EssayView.astro';
+import { getEssay, getEssaySlugs, getSettings } from '../../lib/content';
+import { imageAttrs } from '../../lib/image';
+
+export async function getStaticPaths() {
+  const slugs = await getEssaySlugs();
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const essay = await getEssay(slug!);
+if (!essay) return Astro.redirect('/404');
+const settings = await getSettings();
+const ogImage = essay.socialImage?.asset ? imageAttrs(essay.socialImage).src.replace(/\?.*$/, '?w=1200&h=630&fit=crop&auto=format') : `/og/${essay.slug}.png`;
+const url = new URL(`/essays/${essay.slug}/`, Astro.site).href;
+---
+<Base
+  title={essay.title}
+  description={essay.summary}
+  canonical={essay.canonicalUrl || url}
+  ogImage={ogImage}
+  ogType="article"
+  publishedAt={essay.publishedAt}
+  noindex={essay.isPlaceholder}
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: essay.title,
+    description: essay.summary,
+    datePublished: essay.publishedAt,
+    dateModified: essay.updatedAt || essay.publishedAt,
+    author: { '@type': 'Person', name: settings.authorName, url: Astro.site?.href },
+    mainEntityOfPage: url,
+    image: new URL(ogImage, Astro.site).href,
+  }}
+>
+  <EssayView essay={essay} />
+</Base>

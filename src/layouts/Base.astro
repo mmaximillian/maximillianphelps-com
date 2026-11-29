@@ -1,0 +1,121 @@
+---
+import '@fontsource-variable/literata/opsz.css';
+import '@fontsource-variable/literata/opsz-italic.css';
+import '../styles/global.css';
+import Analytics from '../components/Analytics.astro';
+import { getSettings } from '../lib/content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  publishedAt?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const settings = await getSettings();
+const { title, description = settings.description, canonical, ogImage, ogType = 'website', publishedAt, noindex = false, jsonLd } = Astro.props;
+const pageTitle = title ? `${title} · ${settings.title}` : settings.title;
+const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(ogImage ?? '/og/default.png', Astro.site).href;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (href: string) => (href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined;
+const analyticsOn = import.meta.env.PROD && Boolean(import.meta.env.PUBLIC_POSTHOG_KEY);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f5f2eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151513" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${settings.title} essays`} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:site_name" content={settings.title} />
+    <meta property="og:title" content={title ?? settings.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {publishedAt && <meta property="article:published_time" content={publishedAt} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title ?? settings.title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+    <script is:inline>
+      // Apply a saved theme before first paint. Without JS the system preference applies.
+      try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot name="top" />
+    <header class="site-header">
+      <div class="container">
+        <a class="site-name" href="/">{settings.title}</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/" aria-current={current('/')}>Essays</a></li>
+            <li><a href="/about/" aria-current={current('/about')}>About</a></li>
+            <li><button class="theme-toggle" type="button" hidden aria-label="Switch colour theme">Theme</button></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <span>© {new Date().getFullYear()} {settings.authorName}</span>
+        <ul>
+          {settings.xUrl && <li><a href={settings.xUrl} rel="me noopener">X</a></li>}
+          {settings.linkedinUrl && <li><a href={settings.linkedinUrl} rel="me noopener">LinkedIn</a></li>}
+          <li><a href="/rss.xml">RSS</a></li>
+        </ul>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var btn = document.querySelector('.theme-toggle');
+        if (!btn) return;
+        var root = document.documentElement;
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        function effective() { return root.dataset.theme || (mq.matches ? 'dark' : 'light'); }
+        function label() {
+          var next = effective() === 'dark' ? 'light' : 'dark';
+          btn.textContent = next === 'dark' ? 'Dark' : 'Light';
+          btn.setAttribute('aria-label', 'Switch to ' + next + ' theme');
+        }
+        btn.hidden = false;
+        label();
+        btn.addEventListener('click', function () {
+          var next = effective() === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try { localStorage.setItem('theme', next); } catch (e) {}
+          label();
+        });
+        mq.addEventListener('change', label);
+      })();
+    </script>
+    {analyticsOn && <Analytics />}
+  </body>
+</html>

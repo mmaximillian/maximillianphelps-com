@@ -1,0 +1,114 @@
+---
+import { parseCsv, niceTicks, formatNumber } from '../../lib/chart';
+
+interface Props { node: { _key: string; kind?: 'line' | 'bar'; title?: string; caption?: string; data?: string; yLabel?: string; unit?: string; source?: string; figureNumber?: number; wide?: boolean } }
+const { node } = Astro.props;
+const kind = node.kind === 'bar' ? 'bar' : 'line';
+const { labels, series } = parseCsv(node.data ?? '');
+const unit = node.unit ?? '';
+const n = labels.length;
+
+const values = series.flatMap((s) => s.values).filter((v): v is number => v !== null);
+const lo = Math.min(0, ...values), hi = Math.max(...values, 0);
+const ticks = values.length ? niceTicks(lo, hi) : [0, 1];
+const yMin = ticks[0], yMax = ticks[ticks.length - 1];
+const colors = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)'];
+
+/*
+ * Two layouts of the same chart: a wide one, and a narrow one for phones so axis
+ * text stays readable instead of shrinking with the SVG. CSS shows one at a time.
+ */
+function geometry(W: number, H: number, maxLabels: number) {
+  const m = { top: 16, right: 14, bottom: 40, left: node.yLabel ? 58 : 46 };
+  const pw = W - m.left - m.right, ph = H - m.top - m.bottom;
+  const y = (v: number) => m.top + ph - ((v - yMin) / (yMax - yMin || 1)) * ph;
+  const band = pw / Math.max(n, 1);
+  const xBand = (i: number) => m.left + i * band + band / 2;
+  const xLine = (i: number) => m.left + (n <= 1 ? pw / 2 : (i / (n - 1)) * pw);
+  const barGroup = band * 0.72;
+  return {
+    W, H, m, pw, ph, y, xBand, barGroup,
+    x: kind === 'line' ? xLine : xBand,
+    barW: barGroup / Math.max(series.length, 1),
+    labelEvery: Math.ceil(n / maxLabels),
+  };
+}
+const layouts = [
+  { cls: 'chart-wide', g: geometry(600, 340, 8) },
+  { cls: 'chart-narrow', g: geometry(360, 280, 4) },
+];
+
+const titleId = `chart-${node._key}-t`, descId = `chart-${node._key}-d`;
+const desc = `${kind === 'line' ? 'Line' : 'Bar'} chart${series.length > 1 ? ` comparing ${series.map((s) => s.name).join(', ')}` : ''}${n ? ` from ${labels[0]} to ${labels[n - 1]}` : ''}. The data table follows.`;
+const label = node.figureNumber ? `Figure ${node.figureNumber}.` : '';
+---
+<figure class:list={['figure', 'chart', { 'is-wide': node.wide }]} id={`figure-${node.figureNumber}`}>
+  {node.title && <p class="chart-title" aria-hidden="true">{node.title}</p>}
+  {values.length === 0 ? (
+    <p class="empty">[Chart has no data]</p>
+  ) : layouts.map(({ cls, g }, li) => (
+    <svg
+      class={cls}
+      viewBox={`0 0 ${g.W} ${g.H}`}
+      role="img"
+      aria-labelledby={li === 0 ? `${titleId} ${descId}` : `${titleId}-n`}
+      preserveAspectRatio="xMidYMid meet"
+    >
+      {li === 0 ? <><title id={titleId}>{node.title ?? 'Chart'}</title><desc id={descId}>{desc}</desc></> : <title id={`${titleId}-n`}>{`${node.title ?? 'Chart'}. ${desc}`}</title>}
+      <g aria-hidden="true">
+        {ticks.map((t) => (
+          <g>
+            <line x1={g.m.left} x2={g.W - g.m.right} y1={g.y(t)} y2={g.y(t)} stroke={t === 0 ? 'var(--muted)' : 'var(--chart-grid)'} stroke-width="1" />
+            <text x={g.m.left - 8} y={g.y(t)} dy="0.32em" text-anchor="end" style="font-size:14px">{formatNumber(t, unit)}</text>
+          </g>
+        ))}
+        {labels.map((l, i) => i % g.labelEvery === 0 && (
+          <text x={g.x(i)} y={g.H - g.m.bottom + 22} text-anchor="middle" style="font-size:14px">{l}</text>
+        ))}
+        {node.yLabel && (
+          <text transform={`translate(14 ${g.m.top + g.ph / 2}) rotate(-90)`} text-anchor="middle" style="font-size:13px">{node.yLabel}</text>
+        )}
+        {kind === 'line' ? series.map((s, si) => {
+          const pts = s.values.map((v, i) => (v === null ? null : [g.x(i), g.y(v)] as const)).filter(Boolean) as [number, number][];
+          return (
+            <g>
+              <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke={colors[si % 4]} stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" />
+              {pts.length <= 24 && pts.map(([px, py]) => <circle cx={px} cy={py} r="3" fill={colors[si % 4]} />)}
+            </g>
+          );
+        }) : series.map((s, si) => s.values.map((v, i) => v !== null && (
+          <rect
+            x={g.xBand(i) - g.barGroup / 2 + si * g.barW + 1}
+            y={Math.min(g.y(v), g.y(0))}
+            width={Math.max(g.barW - 2, 1)}
+            height={Math.abs(g.y(v) - g.y(0))}
+            fill={colors[si % 4]}
+            rx="1.5"
+          />
+        )))}
+      </g>
+    </svg>
+  ))}
+  {series.length > 1 && (
+    <ul class="legend" aria-hidden="true">
+      {series.map((s, si) => <li><span class="swatch" style={`background:${colors[si % 4]}`}></span>{s.name}</li>)}
+    </ul>
+  )}
+  <details>
+    <summary>Data table</summary>
+    <table>
+      <thead><tr><th scope="col">{''}</th>{series.map((s) => <th scope="col">{s.name}</th>)}</tr></thead>
+      <tbody>
+        {labels.map((l, i) => (
+          <tr><th scope="row">{l}</th>{series.map((s) => <td>{s.values[i] === null ? '–' : formatNumber(s.values[i]!, unit)}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  {(node.caption || label || node.source) && (
+    <figcaption>
+      {label && <span class="fig-label">{label}</span>} {node.caption}
+      {node.source && <span class="credit">Source: {node.source}</span>}
+    </figcaption>
+  )}
+</figure>

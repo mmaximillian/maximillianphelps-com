@@ -1,0 +1,7 @@
+---
+interface Props { node: any }
+const { node } = Astro.props;
+const href: string = node.markDef?.href ?? '#';
+const external = /^https?:\/\//.test(href) && !href.includes('maximillianphelps.com');
+---
+<a href={href} rel={external ? 'noopener' : undefined}><slot /></a>

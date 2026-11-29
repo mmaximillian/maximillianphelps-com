@@ -1,0 +1,28 @@
+---
+import type { Heading } from '../lib/pt';
+interface Props { headings: Heading[] }
+const { headings } = Astro.props;
+
+// Nest h3s under their h2.
+type Node = Heading & { children: Heading[] };
+const tree: Node[] = [];
+for (const h of headings) {
+  if (h.level === 2 || tree.length === 0) tree.push({ ...h, children: [] });
+  else tree[tree.length - 1].children.push(h);
+}
+---
+<nav class="toc" aria-label="Table of contents">
+  <details open>
+    <summary>Contents</summary>
+    <ol>
+      {tree.map((h) => (
+        <li>
+          <a href={`#${h.id}`}>{h.text}</a>
+          {h.children.length > 0 && (
+            <ol>{h.children.map((c) => <li><a href={`#${c.id}`}>{c.text}</a></li>)}</ol>
+          )}
+        </li>
+      ))}
+    </ol>
+  </details>
+</nav>

@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "maximillianphelps-com",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page" },
+  "observability": { "enabled": true },
+  // Build-time values (PUBLIC_*) are set in Workers Builds → Build variables.
+  // The one runtime secret, SANITY_API_READ_TOKEN, is set with `wrangler secret put SANITY_API_READ_TOKEN`.
+  "vars": {}
+  // When you are ready to go live, add:
+  // "routes": [{ "pattern": "maximillianphelps.com", "custom_domain": true }]
+}

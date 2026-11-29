@@ -1,0 +1,6 @@
+---
+interface Props { node: any }
+const { node } = Astro.props;
+const n = node.markDef?.number;
+---
+<slot />{n && <sup class="fn-ref" id={`fnref-${n}`}><a href={`#fn-${n}`} aria-describedby="footnotes-label">{n}</a></sup>}

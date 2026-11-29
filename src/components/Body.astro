@@ -1,0 +1,22 @@
+---
+import { PortableText } from 'astro-portabletext';
+import Heading from './pt/Heading.astro';
+import Link from './pt/Link.astro';
+import FootnoteRef from './pt/FootnoteRef.astro';
+import ImageBlock from './pt/ImageBlock.astro';
+import Figure from './pt/Figure.astro';
+import Chart from './pt/Chart.astro';
+import Mermaid from './pt/Mermaid.astro';
+import PullQuote from './pt/PullQuote.astro';
+import type { PTBlock } from '../lib/types';
+
+interface Props { value: PTBlock[] }
+const { value } = Astro.props;
+
+const components = {
+  type: { image: ImageBlock, figure: Figure, chart: Chart, mermaid: Mermaid, pullQuote: PullQuote },
+  block: { h2: Heading, h3: Heading, h4: Heading },
+  mark: { link: Link, footnote: FootnoteRef },
+};
+---
+<PortableText value={value} components={components} />

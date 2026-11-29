@@ -1,0 +1,542 @@
+{
+  "_id": "placeholder-essay",
+  "isPlaceholder": true,
+  "title": "Placeholder essay: every block, in order",
+  "slug": "placeholder-every-block",
+  "summary": "[Placeholder] A sample essay that shows every block type the site supports. Not real content.",
+  "publishedAt": "2026-11-29T09:00:00Z",
+  "updatedAt": null,
+  "status": "published",
+  "tags": [
+    "placeholder"
+  ],
+  "canonicalUrl": null,
+  "socialImage": null,
+  "cover": null,
+  "toc": "auto",
+  "body": [
+    {
+      "_type": "block",
+      "_key": "k011",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k012",
+          "text": "[Placeholder] This is not a real essay. It is a sample that exercises every block the site supports, so the design can be checked before any real writing exists. Every sentence here describes the block it sits in, and none of it is about anyone.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "k018",
+      "style": "normal",
+      "markDefs": [
+        {
+          "_type": "link",
+          "_key": "k001",
+          "href": "https://www.sanity.io/docs/presenting-block-text"
+        },
+        {
+          "_type": "footnote",
+          "_key": "k002",
+          "text": [
+            {
+              "_type": "block",
+              "_key": "k003",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k004",
+                  "text": "Placeholder footnote one. Footnotes are numbered automatically in reading order and link back to where they were cited.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k019",
+          "text": "Body text is set in Literata at about nineteen pixels, with a measure of roughly sixty-six characters and generous line height. Inline styles include ",
+          "marks": []
+        },
+        {
+          "_type": "span",
+          "_key": "k013",
+          "text": "emphasis",
+          "marks": [
+            "em"
+          ]
+        },
+        {
+          "_type": "span",
+          "_key": "k020",
+          "text": ", ",
+          "marks": []
+        },
+        {
+          "_type": "span",
+          "_key": "k014",
+          "text": "strong text",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "_type": "span",
+          "_key": "k021",
+          "text": ", ",
+          "marks": []
+        },
+        {
+          "_type": "span",
+          "_key": "k015",
+          "text": "inline code",
+          "marks": [
+            "code"
+          ]
+        },
+        {
+          "_type": "span",
+          "_key": "k022",
+          "text": " and ",
+          "marks": []
+        },
+        {
+          "_type": "span",
+          "_key": "k016",
+          "text": "a link",
+          "marks": [
+            "k001"
+          ]
+        },
+        {
+          "_type": "span",
+          "_key": "k023",
+          "text": ". A footnote reference looks like this.",
+          "marks": []
+        },
+        {
+          "_type": "span",
+          "_key": "k017",
+          "text": "",
+          "marks": [
+            "k002"
+          ]
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "k024",
+      "style": "h2",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k025",
+          "text": "Headings and the table of contents",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "k026",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k027",
+          "text": "[Placeholder] Second-level headings form the table of contents. It appears automatically when an essay has four or more of them, and it can be forced on or off per essay in the CMS.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "k028",
+      "style": "h3",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k029",
+          "text": "A third-level heading",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "k030",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k031",
+          "text": "[Placeholder] Third-level headings nest under their section in the contents. Each heading gets an anchor, so any section can be linked to directly.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "k032",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k033",
+          "text": "[Placeholder] A list item, written as a short line.",
+          "marks": []
+        }
+      ],
+      "listItem": "bullet",
+      "level": 1
+    },
+    {
+      "_type": "block",
+      "_key": "k034",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k035",
+          "text": "[Placeholder] A second list item, a little longer, to show how a wrapped line hangs under the first.",
+          "marks": []
+        }
+      ],
+      "listItem": "bullet",
+      "level": 1
+    },
+    {
+      "_type": "block",
+      "_key": "k036",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k037",
+          "text": "[Placeholder] A third item.",
+          "marks": []
+        }
+      ],
+      "listItem": "bullet",
+      "level": 1
+    },
+    {
+      "_type": "block",
+      "_key": "k038",
+      "style": "h2",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k039",
+          "text": "Images and figures",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "k040",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k041",
+          "text": "[Placeholder] A plain image sits in the text column with an optional caption. Alt text is required in the CMS.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "image",
+      "_key": "k042",
+      "asset": {
+        "url": "/placeholder/photo.svg",
+        "metadata": {
+          "dimensions": {
+            "width": 1600,
+            "height": 1067,
+            "aspectRatio": 1.499531396438613
+          }
+        }
+      },
+      "alt": "Grey placeholder rectangle with crossed diagonal lines",
+      "caption": "[Placeholder] A plain captioned image."
+    },
+    {
+      "_type": "block",
+      "_key": "k043",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k044",
+          "text": "[Placeholder] A figure is numbered and can break out of the text column to a wide layout, with a caption and a credit line.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "figure",
+      "_key": "k045",
+      "layout": "wide",
+      "image": {
+        "_type": "image",
+        "asset": {
+          "url": "/placeholder/photo-wide.svg",
+          "metadata": {
+            "dimensions": {
+              "width": 2000,
+              "height": 1000,
+              "aspectRatio": 2.0
+            }
+          }
+        },
+        "alt": "Wide grey placeholder rectangle with crossed diagonal lines"
+      },
+      "caption": "[Placeholder] A wide, numbered figure with a caption.",
+      "credit": "Credit line placeholder"
+    },
+    {
+      "_type": "block",
+      "_key": "k046",
+      "style": "h2",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k047",
+          "text": "Charts from inline data",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "k049",
+      "style": "normal",
+      "markDefs": [
+        {
+          "_type": "footnote",
+          "_key": "k005",
+          "text": [
+            {
+              "_type": "block",
+              "_key": "k006",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k007",
+                  "text": "Placeholder footnote two. A footnote can hold a short sentence or a citation.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k050",
+          "text": "[Placeholder] Charts are drawn as static SVG at build time from a few lines of comma-separated data typed into the CMS. Each one carries a data table for screen readers and anyone who wants the numbers.",
+          "marks": []
+        },
+        {
+          "_type": "span",
+          "_key": "k048",
+          "text": "",
+          "marks": [
+            "k005"
+          ]
+        }
+      ]
+    },
+    {
+      "_type": "chart",
+      "_key": "k051",
+      "kind": "line",
+      "title": "[Placeholder] Sample series over twelve months",
+      "data": "Month,Series A,Series B\nJan,12,8\nFeb,15,9\nMar,14,11\nApr,19,12\nMay,23,14\nJun,22,17\nJul,27,18\nAug,31,21\nSep,29,24\nOct,34,26\nNov,38,27\nDec,41,30",
+      "yLabel": "Units",
+      "caption": "[Placeholder] A line chart with two made-up series.",
+      "source": "Invented sample data"
+    },
+    {
+      "_type": "chart",
+      "_key": "k052",
+      "kind": "bar",
+      "title": "[Placeholder] Sample values by category",
+      "data": "Category,Value\nAlpha,42\nBeta,27\nGamma,18\nDelta,9",
+      "unit": "%",
+      "caption": "[Placeholder] A bar chart with one made-up series."
+    },
+    {
+      "_type": "block",
+      "_key": "k053",
+      "style": "h2",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k054",
+          "text": "Diagrams",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "k055",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k056",
+          "text": "[Placeholder] Diagrams are written in Mermaid and pre-rendered to SVG in both the light and the night palette, so they read without JavaScript.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "mermaid",
+      "_key": "k057",
+      "code": "flowchart TD\n  A[Write in Sanity] --> B{Status}\n  B -- draft --> C[Preview only]\n  B -- published --> D[Webhook]\n  D --> E[Cloudflare build]\n  E --> F[Live site]",
+      "alt": "Flowchart: writing in Sanity leads to a status check; drafts go to preview only, published essays trigger a webhook, a Cloudflare build, and the live site.",
+      "caption": "[Placeholder] A Mermaid flowchart, here showing the publishing flow."
+    },
+    {
+      "_type": "block",
+      "_key": "k058",
+      "style": "h2",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k059",
+          "text": "Pull quotes and footnotes",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "k060",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k061",
+          "text": "[Placeholder] A pull quote lifts one line out of the text for emphasis. Use it sparingly.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "pullQuote",
+      "_key": "k062",
+      "text": "[Placeholder] A short line worth repeating, set larger than the text around it.",
+      "attribution": "Optional attribution"
+    },
+    {
+      "_type": "block",
+      "_key": "k064",
+      "style": "normal",
+      "markDefs": [
+        {
+          "_type": "footnote",
+          "_key": "k008",
+          "text": [
+            {
+              "_type": "block",
+              "_key": "k009",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k010",
+                  "text": "Placeholder footnote three.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k065",
+          "text": "[Placeholder] Footnotes collect at the end of the essay under Notes.",
+          "marks": []
+        },
+        {
+          "_type": "span",
+          "_key": "k063",
+          "text": "",
+          "marks": [
+            "k008"
+          ]
+        },
+        {
+          "_type": "span",
+          "_key": "k066",
+          "text": " A regular block quote, for quoting a source at length, looks like the paragraph below.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "k067",
+      "style": "blockquote",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k068",
+          "text": "[Placeholder] This is a standard block quote. It is quieter than a pull quote and stays in the text column.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "k069",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "k070",
+          "text": "[Placeholder] That is every block type. Delete this essay once the first real one is published.",
+          "marks": []
+        }
+      ]
+    }
+  ]
+}
