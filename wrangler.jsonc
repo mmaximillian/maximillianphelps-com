@@ -7,9 +7,11 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page" },
   "observability": { "enabled": true },
-  // Build-time values (PUBLIC_*) are set in Workers Builds → Build variables.
+  // Public build-time values (PUBLIC_*) live in .env.production, which is committed.
   // The one runtime secret, SANITY_API_READ_TOKEN, is set with `wrangler secret put SANITY_API_READ_TOKEN`.
-  "vars": {}
-  // When you are ready to go live, add:
-  // "routes": [{ "pattern": "maximillianphelps.com", "custom_domain": true }]
+  "vars": {},
+  "routes": [
+    { "pattern": "maximillianphelps.com", "custom_domain": true },
+    { "pattern": "www.maximillianphelps.com", "custom_domain": true }
+  ]
 }

@@ -89,7 +89,17 @@ Optional fields:
 
 ## 3. One-time setup, in order
 
-Nothing below has been created yet; each item needs your own account.
+Status (30 November 2026):
+
+| Step | State |
+|---|---|
+| a. GitHub repo | Done: private `mmaximillian/maximillianphelps-com` |
+| b. Sanity project | Done: project `e7gxnx70`, public `production` dataset, placeholder content imported (essay as draft). Viewer token and hosted Studio not done yet |
+| c. PostHog | On hold |
+| d. Cloudflare Worker | Worker `maximillianphelps-com` deployed from this machine with `wrangler deploy`. Git connection (Workers Builds) and deploy hook not done yet |
+| e. Sanity webhook | Waiting on the deploy hook |
+| f. Draft previews | Waiting on the viewer token |
+| g. Domain | Done: `maximillianphelps.com` and `www.maximillianphelps.com` are custom domains on the Worker |
 
 ### a. GitHub repository
 Workers Builds deploys from a Git repo. Create a **private** repo, then:
@@ -154,7 +164,9 @@ git push -u origin main
    - Discard client IP data: **on**
 
 ### d. Cloudflare Worker (Workers Builds)
-1. In Cloudflare, go to **Workers & Pages → Create → Import a repository** and pick the GitHub repo.
+The Worker already exists (it was first deployed with `wrangler deploy`), so connect the repo to it rather than creating a new one:
+
+1. In Cloudflare (guymaxphelps@gmail.com's account), open **Workers & Pages → maximillianphelps-com → Settings → Builds → Connect**, authorise the Cloudflare GitHub app for `mmaximillian/maximillianphelps-com`, and choose branch `main`.
 2. Build settings:
 
    | Setting | Value |
@@ -164,15 +176,7 @@ git push -u origin main
    | Non-production branch deploy command | `npx wrangler versions upload` (this gives a preview URL per branch) |
    | Root directory | `/` |
 
-3. **Build variables** (Settings → Builds → Variables). These are baked into the static pages at build time:
-
-   | Name | Value |
-   |---|---|
-   | `PUBLIC_SITE_URL` | `https://maximillianphelps.com` |
-   | `PUBLIC_SANITY_PROJECT_ID` | your Sanity project ID |
-   | `PUBLIC_SANITY_DATASET` | `production` |
-   | `PUBLIC_POSTHOG_KEY` | `phc_…` |
-   | `PUBLIC_POSTHOG_HOST` | `https://us.i.posthog.com` or `https://eu.i.posthog.com` |
+3. **Build variables**: none needed. The public build-time values (site URL, Sanity project and dataset, PostHog key and host) are in the committed `.env.production`, because none of them are secret. To turn on analytics later, put the `phc_…` key in that file and push.
 
 4. **Runtime secret** (needed only for draft previews, read by the Worker at request time). Run it from this folder:
 
@@ -212,12 +216,8 @@ Preview pages are `noindex`, `no-store`, and disallowed in robots.txt.
 
 To test previews locally, run `pnpm preview` (port 8787) with `.dev.vars` containing the token (copy `.dev.vars.example`), and point `SANITY_STUDIO_PREVIEW_URL` at `http://localhost:8787`.
 
-### g. Domain switch (last)
-When you're happy with a preview deploy:
-1. Go to Worker → **Settings → Domains & Routes → Add → Custom domain** and enter `maximillianphelps.com`. Optionally add `www.maximillianphelps.com` too, with a redirect rule to the apex.
-2. Cloudflare creates the DNS record and certificate.
-
-Anything currently answering on that domain is replaced, so check what's there first.
+### g. Domain
+Done through `routes` in `wrangler.jsonc`: both `maximillianphelps.com` and `www.maximillianphelps.com` are Worker custom domains, so Cloudflare manages their DNS records and certificates. `www` serves the same pages, and every page's canonical URL points at the apex. For a hard redirect from `www` to the apex, add a Redirect Rule in the zone (Rules → Redirect Rules → "Redirect from WWW to root" template).
 
 ---
 
@@ -225,11 +225,11 @@ Anything currently answering on that domain is replaced, so check what's there f
 
 | Variable | Secret? | Where | Used for |
 |---|---|---|---|
-| `PUBLIC_SITE_URL` | no | Workers Builds variable; `.env` locally (optional) | Canonical URLs, sitemap, RSS, OG |
-| `PUBLIC_SANITY_PROJECT_ID` | no | Workers Builds variable; `.env` | Reading content. Unset = placeholder fixtures |
-| `PUBLIC_SANITY_DATASET` | no | Workers Builds variable; `.env` | Default `production` |
-| `PUBLIC_POSTHOG_KEY` | no (public key) | Workers Builds variable | Analytics; unset = no analytics |
-| `PUBLIC_POSTHOG_HOST` | no | Workers Builds variable | US or EU ingest host |
+| `PUBLIC_SITE_URL` | no | `.env.production` (committed); `.env` locally (optional) | Canonical URLs, sitemap, RSS, OG |
+| `PUBLIC_SANITY_PROJECT_ID` | no | `.env.production` (committed); `.env` | Reading content. Unset = placeholder fixtures |
+| `PUBLIC_SANITY_DATASET` | no | `.env.production` (committed); `.env` | Default `production` |
+| `PUBLIC_POSTHOG_KEY` | no (public key) | `.env.production` (committed) | Analytics; unset = no analytics |
+| `PUBLIC_POSTHOG_HOST` | no | `.env.production` (committed) | US or EU ingest host |
 | `SANITY_API_READ_TOKEN` | **yes** | Worker secret (`wrangler secret put`); `.dev.vars` locally | Draft previews only |
 | `SANITY_STUDIO_PROJECT_ID` | no | `studio/.env.local` | Studio |
 | `SANITY_STUDIO_DATASET` | no | `studio/.env.local` | Studio |
@@ -304,7 +304,8 @@ Design system:
 
   The essay's SEO score is low only because the placeholder is deliberately marked `noindex`.
 - PostHog was checked against a local stand-in endpoint: pageviews, referrers and read-depth events fired; no cookies or storage were set; a Do Not Track visit sent nothing.
-- **Not yet verified**: against your real Sanity project, the deploy hook, the Presentation-tab preview, and a real PostHog project. All of these need the accounts above.
+- **Live (30 November 2026)**: built against Sanity project `e7gxnx70` and deployed to maximillianphelps.com. Home, about, RSS, robots, sitemap and OG image return 200; unknown paths 404; `/preview/` returns 401 without a preview cookie.
+- **Not yet verified**: Git-triggered builds, the deploy hook, the Sanity webhook, the Presentation-tab preview, and PostHog.
 
 ## Troubleshooting
 
