@@ -18,6 +18,8 @@ const hasClientMermaid = (await Promise.all(slides.flatMap((s) => s.diagrams).ma
 const url = new URL(`/talks/${talk.slug}/`, Astro.site);
 const shortUrl = `${url.host}${url.pathname}`.replace(/\/$/, '');
 const total = slides.length;
+// YouTube recordings get an inline player (privacy-enhanced domain); anything else is just a link.
+const ytId = talk.videoUrl?.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/)?.[1];
 ---
 <Base
   title={talk.title}
@@ -48,14 +50,27 @@ const total = slides.length;
       {talk.subtitle && <p class="summary">{talk.subtitle}</p>}
       {talk.abstract && <p>{talk.abstract}</p>}
       <p class="talk-actions">
-        <button type="button" class="button" data-present hidden>Present</button>
-        {talk.videoUrl && <a class="button-link" href={talk.videoUrl} rel="noopener">Watch the recording</a>}
-        <span class="follow">Follow along at <a href={url.pathname}>{shortUrl}</a></span>
+        {total > 0 && <button type="button" class="button" data-present hidden>Present</button>}
+        {talk.videoUrl && <a class="button-link" href={talk.videoUrl} rel="noopener">{ytId ? 'Watch on YouTube' : 'Watch the recording'}</a>}
+        {total > 0 && <span class="follow">Follow along at <a href={url.pathname}>{shortUrl}</a></span>}
       </p>
-      <p class="deck-help" hidden>Arrow keys move between slides · F fullscreen · P presenter view · Esc exits</p>
+      {total > 0 && <p class="deck-help" hidden>Arrow keys move between slides · F fullscreen · P presenter view · Esc exits</p>}
     </header>
 
-    <section class="deck" aria-label={`Slides, ${total} in all`}>
+    {ytId && (
+      <div class="video">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${ytId}`}
+          title={`Recording: ${talk.title}`}
+          loading="lazy"
+          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+      </div>
+    )}
+
+    {total > 0 && <section class="deck" aria-label={`Slides, ${total} in all`}>
       {slides.map((s, i) => (
         <section class="slide" id={`${i + 1}`} aria-label={`Slide ${i + 1} of ${total}${s.title ? `: ${s.title}` : ''}`} data-index={i + 1}>
           <div class="slide-inner">
@@ -65,7 +80,7 @@ const total = slides.length;
           {s.notes && <aside class="slide-notes" hidden><Render node={s.notes} /></aside>}
         </section>
       ))}
-    </section>
+    </section>}
 
     <footer class="essay-end">
       <p>Want the write-ups, or to have me speak? <a href="/connect/">Get in touch</a>.</p>

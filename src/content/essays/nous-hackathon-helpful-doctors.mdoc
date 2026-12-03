@@ -1,0 +1,42 @@
+---
+title: 'My first hackathon: an RL environment for talking to difficult patients'
+summary: >-
+  At the Nous Research RL Environments Hackathon in May 2025, our team built
+  an environment that tests whether a model reaches the right diagnosis no
+  matter how the patient talks. We placed second.
+publishedAt: 2025-05-19
+draft: false
+tags:
+  - hackathon
+  - reinforcement learning
+toc: auto
+---
+In May 2025 I went to the Nous Research RL Environments Hackathon in San Francisco. It was my first real hackathon, and our team (Alexander Speicher, Dylan Anderson, Nilesh Shah and me) took second place.
+
+## The idea
+
+Medical QA benchmarks give a model a clean, complete case and ask for an answer. Real patients don't talk like that. Some tell you everything, some barely say anything, and some are just brief.
+
+So we built an environment on Nous's Atropos framework that takes questions from MedQA and rewrites the patient's side of the case as one of three personas:
+
+- **Cooperative:** verbose, shares everything.
+- **Reluctant:** terse and evasive.
+- **Neutral:** brief and consistent.
+
+The clinical question and the answer choices stay exactly the same. Only the way the patient talks changes. That lets you ask a narrower question: does the model still get to the right answer when the patient is hard to talk to?
+
+## What we shipped
+
+We submitted it as "MedQA Dual Agent Persona", and it later became **Helpful Doctors**. It was merged into the Atropos repo as a community environment on May 26, 2025. The [pull request](https://github.com/NousResearch/atropos/pull/79) and [README](https://github.com/NousResearch/atropos/blob/main/environments/community/helpful_doctors/README.md) are public.
+
+We were honest in the README about what we didn't finish: we ran out of time before getting a simple accuracy score working.
+
+## What's next for it
+
+The obvious next step is a doctor agent that adapts its follow-up questions to the persona: pushing gently with a reluctant patient, and filtering a cooperative one down to what matters.
+
+## What I took from it
+
+- An RL environment is mostly about deciding what to hold constant. Keeping the clinical content fixed and varying only the persona is what made the results mean something.
+- A team that has never worked together can ship something real in a day if the scope is narrow.
+- Write the limitations down. "We didn't get the score done" in the README was more useful than pretending.
