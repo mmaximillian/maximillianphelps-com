@@ -3,6 +3,7 @@
  *   cms.maximillianphelps.com/           → /keystatic (the editor)
  *   maximillianphelps.com/keystatic…     → the same path on cms.
  *   http://… on any of our hosts          → the same URL on https (301).
+ *   www.maximillianphelps.com/…           → https://maximillianphelps.com/… (301).
  * The CMS routes go to Astro's handler; every other path is a static file from the asset store.
  * The worker runs first for every request (wrangler.jsonc) so the http redirect covers static pages too.
  */
@@ -36,12 +37,18 @@ export default {
     const url = new URL(request.url);
     if (visitorScheme(request) === 'http' && OUR_HOSTS.has(url.hostname)) {
       url.protocol = 'https:';
+      if (url.hostname === `www.${SITE_HOST}`) url.hostname = SITE_HOST;
+      return Response.redirect(url.href, 301);
+    }
+    if (url.hostname === `www.${SITE_HOST}`) {
+      url.protocol = 'https:';
+      url.hostname = SITE_HOST;
       return Response.redirect(url.href, 301);
     }
     if (url.hostname === CMS_HOST && url.pathname === '/') {
       return Response.redirect(`https://${CMS_HOST}/keystatic`, 302);
     }
-    if ((url.hostname === SITE_HOST || url.hostname === `www.${SITE_HOST}`) && isAdminPath(url.pathname)) {
+    if (url.hostname === SITE_HOST && isAdminPath(url.pathname)) {
       url.hostname = CMS_HOST;
       return Response.redirect(url.href, 301);
     }
