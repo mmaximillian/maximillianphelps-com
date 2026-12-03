@@ -35,7 +35,7 @@ const analyticsOn = import.meta.env.PROD && Boolean(import.meta.env.PUBLIC_POSTH
     <link rel="canonical" href={canonicalUrl} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f5f2eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#151513" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${settings.title}`} href="/rss.xml" />
@@ -66,6 +66,7 @@ const analyticsOn = import.meta.env.PROD && Boolean(import.meta.env.PUBLIC_POSTH
     <a class="skip-link" href="#main">Skip to content</a>
     {showDrafts && <p class="preview-bar">Preview build: drafts are visible here and marked “Draft”.</p>}
     <slot name="top" />
+    <div class="shell">
     <header class="site-header">
       <div class="container">
         <div class="site-id">
@@ -81,8 +82,11 @@ const analyticsOn = import.meta.env.PROD && Boolean(import.meta.env.PUBLIC_POSTH
             <li><button class="theme-toggle" type="button" hidden aria-label="Switch colour theme">Theme</button></li>
           </ul>
         </nav>
+        <div class="rail-extra"><slot name="rail" /></div>
       </div>
     </header>
+
+    <div class="page">
 
     <main id="main" tabindex="-1">
       <slot />
@@ -100,6 +104,8 @@ const analyticsOn = import.meta.env.PROD && Boolean(import.meta.env.PUBLIC_POSTH
         </ul>
       </div>
     </footer>
+    </div>
+    </div>
 
     <script is:inline>
       (function () {

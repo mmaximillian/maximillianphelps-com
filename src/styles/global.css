@@ -1,26 +1,26 @@
 /* ==========================================================================
    Design system: maximillianphelps.com
-   One typeface (Literata, variable with optical sizing), bone and charcoal,
+   One typeface (Literata, variable with optical sizing), off-white and charcoal,
    a true night mode. Tokens first, then base, then prose and blocks.
    ========================================================================== */
 
 /* ---------- Tokens ---------- */
 :root {
-  /* Colour: light (bone) */
-  --bg: #f5f2eb;
-  --bg-raised: #eeeae1;
+  /* Colour: light (warm off-white) */
+  --bg: #fbfaf7;
+  --bg-raised: #f3f1ec;
   --ink: #262624;
   --ink-soft: #3b3a37;
   --muted: #66635d;       /* 5.4:1 on --bg */
-  --rule: #dcd7cc;
-  --link-line: #a9a499;
+  --rule: #e5e1d8;
+  --link-line: #b3aea3;
   --focus: #1f4fbf;
-  --mark: #efe3b8;
+  --mark: #f5edd3;
   --chart-1: #262624;
   --chart-2: #9a5b2e;
   --chart-3: #4a6b8a;
   --chart-4: #7a7a3a;
-  --chart-grid: #e2ddd2;
+  --chart-grid: #ebe7df;
 
   /* Type */
   --font: 'Literata Variable', 'Literata', Georgia, 'Times New Roman', serif;
@@ -665,4 +665,75 @@ pre.mermaid-source {
   html:not(.deck-presenting):not(.deck-presenter) .slide-inner .chart svg,
   html:not(.deck-presenting):not(.deck-presenter) .slide-inner .mermaid-svg svg { max-height: none; }
   .slide-number { font-size: var(--text-xs); }
+}
+
+/* ---------- Home extras ---------- */
+.lede { font-size: var(--text-lg); line-height: 1.5; color: var(--ink-soft); margin: var(--space-6) 0 0; }
+.home .section-label { margin-top: var(--space-8); }
+.home .year { margin-top: var(--space-5); }
+.home .year:first-of-type { margin-top: 0; }
+.post-list .post-meta {
+  margin-left: auto; flex-shrink: 0;
+  font-size: var(--text-sm); color: var(--muted);
+}
+.more { font-size: var(--text-sm); margin-top: var(--space-4); }
+.toc-rail { display: none; }
+
+/* ---------- Desktop: a fixed left column for name, menu and contents ---------- */
+@media (min-width: 64rem) {
+  :root { --rail: 13.5rem; --rail-gap: clamp(3rem, 5vw, 6rem); }
+  .shell {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, var(--wide));
+    column-gap: var(--rail-gap);
+    justify-content: center;
+    padding-inline: var(--space-7);
+  }
+  .site-header {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding-block: var(--space-8) var(--space-6);
+  }
+  .site-header .container { display: block; max-width: none; padding: 0; margin: 0; }
+  .site-name { font-size: var(--text-lg); line-height: 1.25; }
+  .site-tagline { margin-top: var(--space-2); line-height: 1.45; }
+  .site-nav { margin-top: var(--space-6); }
+  .site-nav ul { flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+  .site-nav a { font-size: var(--text-base); padding-block: var(--space-1); }
+  .theme-toggle { margin-top: var(--space-3); font-size: var(--text-sm); }
+
+  .toc-rail {
+    display: block;
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+  }
+  .toc-rail-label { margin: 0 0 var(--space-3); font-weight: 600; color: var(--muted); }
+  .toc-rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+  .toc-rail ol ol { margin-top: var(--space-2); padding-left: var(--space-4); }
+  .toc-rail a { text-decoration: none; color: var(--ink-soft); }
+  .toc-rail a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-line); }
+  .toc-inline { display: none; }
+
+  .page { min-width: 0; padding-top: var(--space-8); }
+  .page .container { max-width: none; margin: 0; padding-inline: 0; }
+  /* Text keeps its reading measure; figures, charts, slides and cards use the full column. */
+  .page .container > :not(.deck):not(.prose):not(.cards-section),
+  .prose > :not(.figure):not(.table-wrap) { max-width: var(--measure); }
+  .figure.is-wide, .slide { width: 100%; margin-inline: 0; }
+  .essay-header, .talk-header, .page-header { margin-top: 0; }
+  .lede { margin-top: 0; font-size: var(--text-xl); }
+  .home .section-label:first-of-type { margin-top: var(--space-7); }
+  .site-footer { margin-top: var(--space-9); }
+  .site-footer .container { max-width: var(--measure); }
+}
+
+@media (max-width: 40rem) {
+  .post-list li { flex-wrap: wrap; column-gap: var(--space-2); row-gap: 0; }
+  .post-list .post-meta { flex-basis: 100%; margin-left: 0; }
 }

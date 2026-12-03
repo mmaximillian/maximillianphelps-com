@@ -1,36 +1,58 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getEssays, getSettings } from '../lib/content';
-import { formatShortDate } from '../lib/format';
+import { getEssays, getSettings, getTalks } from '../lib/content';
+import { formatShortDate, formatDate } from '../lib/format';
 
-const [settings, essays] = await Promise.all([getSettings(), getEssays()]);
+const [settings, essays, talks] = await Promise.all([getSettings(), getEssays(), getTalks()]);
 // Group by year, newest first.
 const years = new Map<string, typeof essays>();
 for (const e of essays) {
   const y = e.publishedAt.slice(0, 4);
   years.set(y, [...(years.get(y) ?? []), e]);
 }
+const recentTalks = talks.slice(0, 3);
 ---
 <Base jsonLd={{ '@context': 'https://schema.org', '@type': 'WebSite', name: settings.title, url: Astro.site?.href, author: { '@type': 'Person', name: settings.authorName } }}>
-  <div class="container">
-    <h1 class="visually-hidden">Writing</h1>
-    {essays.length === 0 ? (
-      <p class="empty">Nothing published yet.</p>
-    ) : (
-      [...years].map(([year, list]) => (
-        <section class="year" aria-labelledby={`y${year}`}>
-          <h2 class="year-label" id={`y${year}`}>{year}</h2>
-          <ul class="post-list">
-            {list.map((e) => (
-              <li>
-                <a href={`/essays/${e.slug}/`}>{e.title}</a>
-                {e.draft && <span class="draft-tag">Draft</span>}
-                <time datetime={e.publishedAt}>{formatShortDate(e.publishedAt)}</time>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))
+  <div class="container home">
+    <h1 class="visually-hidden">{settings.title}</h1>
+    {settings.description && <p class="lede">{settings.description}</p>}
+
+    <section aria-labelledby="writing-label">
+      <h2 class="section-label" id="writing-label">Writing</h2>
+      {essays.length === 0 ? (
+        <p class="empty">Nothing published yet.</p>
+      ) : (
+        [...years].map(([year, list]) => (
+          <div class="year">
+            <h3 class="year-label">{year}</h3>
+            <ul class="post-list">
+              {list.map((e) => (
+                <li>
+                  <a href={`/essays/${e.slug}/`}>{e.title}</a>
+                  {e.draft && <span class="draft-tag">Draft</span>}
+                  <time datetime={e.publishedAt}>{formatShortDate(e.publishedAt)}</time>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      )}
+    </section>
+
+    {recentTalks.length > 0 && (
+      <section aria-labelledby="talks-label">
+        <h2 class="section-label" id="talks-label">Talks</h2>
+        <ul class="post-list">
+          {recentTalks.map((t) => (
+            <li>
+              <a href={`/talks/${t.slug}/`}>{t.title}</a>
+              {t.draft && <span class="draft-tag">Draft</span>}
+              <span class="post-meta">{t.event ? `${t.event}, ` : ''}<time datetime={t.date}>{formatDate(t.date!)}</time></span>
+            </li>
+          ))}
+        </ul>
+        {talks.length > recentTalks.length && <p class="more"><a href="/talks/">All talks →</a></p>}
+      </section>
     )}
   </div>
 </Base>

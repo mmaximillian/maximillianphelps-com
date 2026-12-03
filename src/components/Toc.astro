@@ -1,7 +1,7 @@
 ---
 import type { Heading } from '../lib/markdoc';
-interface Props { headings: Heading[] }
-const { headings } = Astro.props;
+interface Props { headings: Heading[]; rail?: boolean }
+const { headings, rail = false } = Astro.props;
 
 // Nest h3s under their h2.
 type Node = Heading & { children: Heading[] };
@@ -11,18 +11,31 @@ for (const h of headings) {
   else tree[tree.length - 1].children.push(h);
 }
 ---
-<nav class="toc" aria-label="Table of contents">
-  <details open>
-    <summary>Contents</summary>
+{rail ? (
+  // Desktop: in the left column beside the essay. Smaller screens get the inline one instead.
+  <nav class="toc-rail" aria-label="Contents">
+    <p class="toc-rail-label">Contents</p>
     <ol>
       {tree.map((h) => (
         <li>
           <a href={`#${h.id}`}>{h.text}</a>
-          {h.children.length > 0 && (
-            <ol>{h.children.map((c) => <li><a href={`#${c.id}`}>{c.text}</a></li>)}</ol>
-          )}
+          {h.children.length > 0 && <ol>{h.children.map((c) => <li><a href={`#${c.id}`}>{c.text}</a></li>)}</ol>}
         </li>
       ))}
     </ol>
-  </details>
-</nav>
+  </nav>
+) : (
+  <nav class="toc" aria-label="Table of contents">
+    <details open>
+      <summary>Contents</summary>
+      <ol>
+        {tree.map((h) => (
+          <li>
+            <a href={`#${h.id}`}>{h.text}</a>
+            {h.children.length > 0 && <ol>{h.children.map((c) => <li><a href={`#${c.id}`}>{c.text}</a></li>)}</ol>}
+          </li>
+        ))}
+      </ol>
+    </details>
+  </nav>
+)}

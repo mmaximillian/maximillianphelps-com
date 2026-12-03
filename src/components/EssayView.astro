@@ -32,7 +32,7 @@ const hasClientMermaid = (await Promise.all(diagrams.map((d) => renderMermaid(d)
     {essay.updatedAt && <p class="meta">Updated <time datetime={essay.updatedAt}>{formatDate(essay.updatedAt)}</time></p>}
   </header>
 
-  {showToc && <Toc headings={headings} />}
+  {showToc && <div class="toc-inline"><Toc headings={headings} /></div>}
 
   <div class="prose">
     <Render node={content} />

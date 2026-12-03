@@ -26,7 +26,7 @@ export async function renderOgImage({ title, summary, footer }: { title: string;
   const titleSize = title.length > 70 ? 56 : title.length > 40 ? 66 : 76;
   const tree = h('div', {
     width: 1200, height: 630, display: 'flex', position: 'relative',
-    background: '#f5f2eb', color: '#262624', fontFamily: 'Literata',
+    background: '#fbfaf7', color: '#262624', fontFamily: 'Literata',
   }, [
     h('div', { display: 'flex', flexDirection: 'column', position: 'absolute', left: 80, top: 72, width: 1040 }, [
       h('div', { display: 'flex', width: 1040, fontSize: titleSize, fontWeight: 600, lineHeight: 1.12, letterSpacing: '-0.015em' }, title),
