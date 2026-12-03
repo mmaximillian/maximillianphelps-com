@@ -5,7 +5,7 @@ summary: >-
   group of neighbours and I built a bilingual aid-matching app and map. This is
   what happened, how it was built, what worked and what did not.
 publishedAt: 2026-12-03
-draft: true
+draft: false
 tags:
   - azuero-ayuda
   - disaster-relief
@@ -13,93 +13,112 @@ tags:
   - cloudflare
 toc: show
 ---
-[TODO: Max to edit voice throughout. Draft assembled from two recorded conversations with my mother (30 Nov 2026) and my own project records. Figures marked "reported" or "estimated" are recollections that still need checking.]
-
 ## Summary
 
-On 9 October 2026 a heavy earthquake (reported as magnitude 7.7) struck the Azuero region of Panama. Roads and bridges failed, power and mobile coverage went down, and thousands of aftershocks followed. About 28 hours later a bilingual web app and map, Azuero Ayuda, was live. It matched people who needed essentials with people who could give them, mapped supply (acopio) points and water and electricity points, and later grew into a way to record damaged homes.
+On 9 October 2026 a magnitude 7.7 earthquake struck central Panama, in the Azuero region. Roads and bridges failed, power and mobile coverage went down, and aftershocks continued for weeks. About 26 hours later the first version of Azuero Ayuda, a bilingual web app and map, was in its repository, and it was in use by the evening of 10 October. It matched people who needed essentials with people who could give them, mapped meeting points, water points and charging points, and later grew into a way to record damaged homes.
 
-I built and ran the software, with my mother working in the field and feeding back what was needed. This essay covers what happened, what we built and why, the architecture, how the community used it, what worked and what did not, what I would tell anyone building relief tech at speed, and what comes next.
+I built and ran the software. My mother worked in the field and told me what was needed. The first 72 commits landed in 10 days, 69 of them in the first two. This essay covers what happened, the problem, what we built, how it works, how people used it, what worked and what did not, and what I would tell anyone building relief tech at speed.
 
-I am keeping this account in aggregate. It does not name people who received help, describe their households, or place anyone more precisely than a town.
+I keep this account in aggregate. It does not name people who received help, describe their households, or place anyone more precisely than a town.
 
 ## What happened
 
-The earthquake struck around 12:57 on 9 October, as I recall it [TODO: verify exact time against a seismic record]. Shaking was violent, and aftershocks continued for weeks; a figure of "at least 700" was reported in the first weeks [TODO: verify count]. A tsunami wave and land subsidence were also reported (figures of about three metres and about 60 centimetres circulated) [TODO: verify both against an official source].
+The earthquake struck at about 12:56 local time on 9 October. That is 17:56 UTC; the USGS reviewed magnitude is 7.7, with an epicentre in Herrera Province at a depth of roughly 10 to 13 km (as relayed by [Watchers](https://watchers.news/2026/10/09/major-m7-7-earthquake-hits-panama-hazardous-tsunami-waves-possible/)). The Pacific Tsunami Warning Center forecast waves of 1 to 3 m for some Panamanian coasts and cancelled the threat about 100 minutes later. Shaking was violent and aftershocks went on for weeks.
 
-Within hours, people had gathered on high ground. Landslides blocked the very top of the hill, so people stayed on the lower levels. That evening a few dozen people were fed from what neighbours could pull out of freezers and cook over a fire.
+Other figures reached me by word of mouth and I have not verified them: at least 700 aftershocks in the first weeks, a wave of about three metres at our coast, and about 60 centimetres of land subsidence.
+
+Within hours, people had gathered on high ground. Landslides blocked the top of the hill, so people stayed on the lower levels. That evening a few dozen people were fed from what neighbours could pull out of freezers and cook over a fire.
 
 The wider picture over the following days:
 
 - The bridges on both sides of the affected area were damaged, so trucks could not get in. The port was unusable because the tides had changed.
 - Power, water and mobile coverage failed for most people. Our house kept power because of solar and batteries, and our fibre connection held. That made it a useful base for coordination.
-- A local volunteer with strong connections reached out to the US embassy and the State Department. Early food and medical aid arrived mostly by helicopter, with some by truck. Her estimate is that her outreach mobilised about 80% of the first ten days of emergency aid. That share is an estimate, not a measurement [TODO: confirm whether to publish this figure].
-- Local fundraisers started within days. One raised a reported $32,000 or more in roughly two weeks [TODO: decide whether to include; it is another person's campaign].
+- A local volunteer with strong connections reached out to the US embassy and the State Department. Early food and medical aid arrived mostly by helicopter, with some by truck.
+- Local fundraisers started within days. Neighbours raised money for supplies and repairs.
 
 ## The problem
 
-The morning after the earthquake my mother pointed out that nobody was thinking about this yet: some people had no power, water or food, and others nearby had supplies and no way to know who needed them. Specifically:
+The morning after the earthquake my mother pointed out that nobody was thinking about this yet: some people had no power, water or food, and others nearby had supplies and no way to know who needed them.
 
 - **Matching.** People in need and people with something to give had no shared place to find each other.
 - **Language.** Requests were mostly typed in Spanish. Many of the volunteers helping were not Spanish speakers.
-- **Coverage.** Mobile networks were down or patchy. Phone batteries were dying. Later work by a visiting engineer suggested that about 44% of people in the badly affected immediate area had no cell phone or access to one (reported, not independently checked) [TODO: source for the 44% figure].
+- **Coverage.** Mobile networks were down or patchy, and phone batteries were dying. A visiting engineer later suggested that about 44% of people in the badly affected immediate area had no cell phone or access to one (reported, not independently checked).
 - **Literacy and simplicity.** Many users would not read a paragraph, or a sentence. Whatever we built had to be extremely simple.
 - **Logistics.** Roads were cut, many people had no vehicles, and volunteers had to deliver on their behalf.
 
-## What we built, and why
+## What we built
 
-My mother prototyped on Replit the morning after the earthquake, using a prompt my father had written. I argued for moving to Cloudflare before spending more on it. The prototype was still a way to test the idea; the reasons for moving were cost and control: I expected usage to go from tens of users to a thousand quickly, and Cloudflare's free tier and a single domain purchase covered that. I estimated four to six hours to rebuild and maintain it myself, and that is roughly how long it took.
+The first version was live by the evening of 10 October, about 28 hours after the earthquake (my recollection: around 5 p.m.). The app's first commit is at 14:35 that day, 25.6 hours after the earthquake, and there were 19 commits by 17:00. The Git history has no deployment timestamp, so I cannot pin the go-live more precisely. The domain is azueroayuda.com.
 
-The app went live around 5 p.m. on 10 October, about 26 to 28 hours after the earthquake [TODO: confirm from deployment timestamp in the Git history]. The domain is azueroayuda.com.
+My mother prototyped on Replit the morning after the earthquake, using a prompt my father had written. I argued for moving to Cloudflare before spending more on it. The prototype was a way to test the idea; the reasons for moving were cost and control. I expected usage to go from tens of users to a thousand quickly, and Cloudflare's free tier and a single domain purchase covered that. I estimated four to six hours to rebuild and maintain it myself, and that is roughly how long it took.
 
 The first version was deliberately simple:
 
-- Bilingual (Spanish and English) request and offer postings, built for people who already used WhatsApp. The app link was shared into local WhatsApp groups.
-- Multi-item postings with expiry, so stale requests dropped off.
-- A map. My first idea was about 13 community drop-off and exchange points: schools, police stations and similar places. Neighbours could add meeting points.
-- Privacy by default: a request was visible on the public side, but the person's details were not. A volunteer could see what was needed and volunteer to deliver it without seeing who it was for.
+- Request and offer postings in Spanish and English, built for people who already used WhatsApp. The app link was shared into local WhatsApp groups.
+- Postings of several items under one code, with expiry, so stale requests dropped off.
+- Meeting points on a map. My first idea was about 13 community drop-off and exchange points: schools, police stations and similar places. Neighbours could add meeting points, flagged until an organiser confirmed them.
+- Privacy by default: a request was visible on the public side, but the person's details were not. A volunteer could see what was needed and offer to deliver it without seeing who it was for.
 
-It then changed quickly, driven by what people on the ground asked for. In the first week or so we added:
+{% Figure src="/images/content/azuero-ayuda/home-desktop.png" alt="Desktop screenshot of the Azuero Ayuda home page in English: an emergency banner, buttons to offer something, ask for something and see water and phone charging points, and cards for meeting points with their opening times and what is available." caption="The home page on desktop, from the project's own screenshots of a development build. The entries are test data (note 'Plaza QA'); no real requests are shown." wide=false /%}
 
-- Interactive map, water and charging points, and printable posters for them.
-- Supply and acopio centres, with a place to log incoming goods and a restricted way to log medical supplies.
-- "Need centres": groups of roughly 25 to 50 people in one place who could be served by one delivery, rather than individual requests only.
-- Coordinator tools, a table view, search, record numbers and photo uploads.
-- An urgent "quick fix" category, for repairs that take up to about seven days.
-- Spanish voice intake (a Dictar button that transcribes speech), added on 16 October after noting that about 90% of users speak Spanish.
-- A house-assessment section with photos, map pins and CSV export, used for recording damage.
-- A shared-password option for organisers, kept separate from the admin password, plus CSV export for them.
-- Partial integration of a weather forecast, because heat and rain mattered to people sleeping outside.
+It then changed quickly, driven by what people on the ground asked for. The Git history shows most of this landing in the first two days:
 
-[TODO: the "Developer Specifications" form locals filled in. No source I could find describes it. Add what it asked, who filled it in, and what changed because of it.]
+- **10 October (evening):** an interactive map with water and charging points, printable posters with a QR code, German and Hebrew alongside Spanish and English, a rides and cargo board, communities and groups on the map with a supply log, a private "send my location to the organisers" form, and an "I am on the way" button on requests.
+- **11 October:** a quick-offer form (what, town and phone only), added after a funnel showed few completed offers; requests marked as arrived; and house assessments with a shared sign-in, an intake form, photos and export. The organiser password was separated from the admin password the same night.
+- **Later in October:** a coordinator overview, inspections linked to the registered houses, work groups, a record of donations and businesses, medicine handling restricted to authorised people, an offline queue for submissions, and Spanish voice intake (a Dictar button that transcribes speech, added after noting that about 90% of users speak Spanish).
 
-## Architecture and decisions
+"Need centres", groups of roughly 25 to 50 people in one place who could be served by one delivery, began as the groups feature on the map on 10 October. An urgent "quick fix" category for repairs that take up to about seven days came with the later records work.
+
+{% Chart
+   kind="line"
+   title="Cumulative commits, first two days"
+   data="Time,Commits\n10 Oct 15:00,1\n10 Oct 16:00,11\n10 Oct 17:00,19\n10 Oct 18:00,23\n10 Oct 21:00,30\n10 Oct 22:00,39\n10 Oct 23:00,49\n11 Oct 00:00,52\n11 Oct 12:00,56\n11 Oct 18:00,58\n11 Oct 20:00,61\n11 Oct 23:00,69"
+   yLabel="Commits"
+   unit=""
+   source="Commit timestamps in the app's Git history, local time (UTC-5), counted before each hour shown"
+   caption="Cumulative commits to the app repository. The first commit is at 14:35 on 10 October; the steep stretches follow the evenings, when volunteers came back from the field. Three more commits landed on 19 October (72 in total)."
+   wide=false /%}
+
+## How it works
+
+The whole app is one Cloudflare Worker. It serves the React front end as static assets and exposes a small JSON API under /api. Postgres is hosted on Neon, queried from the Worker through Neon's serverless driver. Photos for house assessments go to Cloudflare R2. Workers AI does machine translation and speech-to-text. Analytics go through PostHog, proxied from the app's own domain.
 
 {% Diagram
-   code="flowchart LR\n  W[WhatsApp groups] --> U[People on phones]\n  U --> A[React app on Cloudflare]\n  A --> T[Translation layer on Cloudflare]\n  A --> D[(Neon Postgres)]\n  A --> P[PostHog recordings and funnels]\n  P --> I[Fix and redeploy about every 30 to 60 minutes]\n  I --> A\n  D --> C[Coordinator dashboard and CSV export]"
-   alt="Flowchart: people reach the React app on Cloudflare through WhatsApp groups. The app reads and writes a Neon Postgres database, translates content through a Cloudflare layer and sends session data to PostHog. Insights from PostHog drive frequent redeploys. Coordinators use a dashboard and CSV export over the same database."
-   caption="The architecture as I remember and as my project notes describe it. [TODO: confirm against the repo, including how the Cloudflare worker and dashboard are split]."
+   code="flowchart LR\n  W[\"WhatsApp groups and word of mouth\"] --> U[\"People on phones\"]\n  U --> A[\"React app, served as static assets\"]\n  A --> K[\"Cloudflare Worker API\"]\n  K --> D[(\"Neon Postgres\")]\n  K --> R[\"R2 photo storage\"]\n  K --> L[\"Workers AI: item translation and speech to text\"]\n  A --> P[\"PostHog via first-party proxy\"]\n  P --> I[\"Recordings and funnels, fix, redeploy\"]\n  I --> A\n  D --> C[\"Coordinator overview and CSV export\"]"
+   alt="Flowchart: people reach the React app through WhatsApp groups and word of mouth. The app calls a Cloudflare Worker API, which reads and writes a Neon Postgres database, stores photos in R2 and uses Workers AI for translation and speech to text. The app also sends analytics to PostHog through a first-party proxy; recordings and funnels drive fixes and redeploys. Coordinators use an overview and CSV export over the same database."
+   caption="Architecture, checked against the repository's Worker configuration, API code and migrations."
    wide=false /%}
 
 The decisions that mattered:
 
-- **Cloudflare for hosting and translation.** The stack was a React front end on Cloudflare. The translation point is the one I would highlight. Most sites translate by building a static page per language, which fails for a platform: people type needs in Spanish into a database, and an English-speaking volunteer needs to read them. A thin translation layer on Cloudflare translated everything, including content surfaced from the database, at the moment someone opened the page. Spanish and English were the core languages; Hebrew and possibly German were also supported [TODO: confirm languages]. It was also cheap.
+- **One Worker on Cloudflare.** Static assets and API share one deployment on one domain, with the board cached at the edge. That kept the moving parts few and the cost close to nothing.
+- **Four languages, two translation paths.** The interface text lives in per-language dictionaries (Spanish, English, German, Hebrew). The part a static page cannot handle is what people type: a request for an item in Spanish that an English-speaking volunteer must read. New item names are machine-translated into the other languages when they are first posted, using an open-source translation model on Workers AI, and stored with the item. Free-text notes are not translated.
 - **Neon for Postgres.** Standard hosted Postgres, chosen for speed of setup and because it works well with AI-assisted development.
-- **PostHog for the feedback loop.** Session recordings and funnels were the single most useful tool. I used the recordings in text form so a language model could read them, which let me check drop-off quickly.
-- **Privacy built in.** Analytics were set up to be privacy-preserving, request details were kept off the public side, and the organiser and admin passwords were separated on 11 October. [TODO: describe the Cloudflare worker (azuero-ayu) and the dashboard: what each did.]
-- **Plain tools over clever ones.** Real-time commit history, GitHub and Cloudflare deployment were all that was needed. WhatsApp was the distribution channel.
-- **An AI coding assistant did a lot of the building.** I have a subscription plan with generous usage, which is a large part of why I could build and maintain this alongside a full-time job and my studies [TODO: Max to say how much of this to claim and how to word it].
+- **PostHog for the feedback loop.** Session recordings and funnels were the single most useful tool. I used the recordings in text form so a language model could read them, which let me check drop-off quickly. Replay masks everything typed and phone numbers, and is off on admin and code pages.
+- **Privacy built in.** Request details stay off the public side, contacts are private by default, and the organiser password cannot grant admin access.
+- **Offline support.** A service worker keeps the shell available and a queue holds submissions until there is signal; later commits make resubmission safe from duplicates.
+- **Voice intake.** Speech is transcribed with Whisper on Workers AI, structured by a small language model through OpenRouter with data collection denied, and shown on a confirmation screen before anything is saved. A person confirms every record.
+- **Plain tools over clever ones.** Git, GitHub and Cloudflare deployment were all that was needed. WhatsApp was the distribution channel.
+- **An AI coding assistant did a lot of the building.** I have a subscription plan with generous usage, which is a large part of why I could build and maintain this alongside a full-time job and my studies.
+
+A request moves through the app like this:
+
+{% Diagram
+   code="flowchart TD\n  A[\"Person or volunteer posts a request: several items, one code\"] --> B[\"Public board shows the need, not the contact details\"]\n  B --> C{\"Volunteer offers to deliver?\"}\n  C -->|\"Yes\"| D[\"Volunteer taps I am on the way\"]\n  D --> E[\"Delivery\"]\n  E --> F[\"Marked arrived, one item at a time\"]\n  C -->|\"No\"| G[\"Request waits, unclaimed ones listed first\"]\n  G --> H{\"Expiry reached?\"}\n  H -->|\"Yes\"| I[\"Posting drops off the board\"]\n  H -->|\"No\"| C\n  F -.->|\"in practice often skipped\"| J[\"Record goes stale\"]"
+   alt="Flowchart of a request: it is posted, shown publicly without contact details, and a volunteer may offer to deliver. If so, the volunteer marks they are on the way, delivers, and marks items arrived one at a time. If not, it waits with unclaimed requests listed first until it expires and drops off. The marking step was often skipped, which left records stale."
+   caption="From request to delivery. The dashed edge is the gap described under 'What did not work'."
+   wide=false /%}
 
 ## How the community used it
 
-In aggregate only. Early numbers, from the usage analytics around 12 October: about 985 home page views, 24 form submissions and 30 pins on the map [TODO: confirm what the 24 forms and 30 pins count, and get later totals]. By 17 October the house-assessment records reached about 171 homes in a CSV export [TODO: confirm and add current total of homes, supply points, water and electricity points, and requests].
+In aggregate only. Early numbers, from the usage analytics around 12 October: about 985 home page views, 24 form submissions and 30 pins on the map. By 17 October the house-assessment records reached about 171 homes in a CSV export.
 
 What people used it for:
 
-- **Individual and group requests.** Requests and offers were matched by volunteers who chose to deliver. Group requests turned out to be more useful to dispatchers, because loading a few trucks to cover a whole community beats counting one delivery at a time.
+- **Individual and group requests.** Volunteers matched requests and offers by choosing to deliver. Group requests turned out to be more useful to dispatchers, because loading a few trucks to cover a whole community beats counting one delivery at a time.
 - **Distribution hubs.** The 13 meeting points I had imagined shrank to two principal hubs within 48 to 72 hours. Supplies were logged in at a community hub (notebooks first, then the app), and three volunteer nurse practitioners controlled medication distribution.
 - **Reporting for donors.** The records let the lead volunteer tell institutional donors what had come in and where it went.
-- **Damage mapping.** About 200 homes without street addresses were pinned on the map so visiting structural engineers could see them, instead of working through them one by one. I was told afterwards that the engineers found the records useful, but I do not have confirmation of what they did with them [TODO: confirm with the people involved; the engineers' organisation and timeline are unclear in my notes].
+- **Damage mapping.** About 200 homes without street addresses were pinned on the map so visiting structural engineers could see them, instead of working through them one by one. I was told afterwards that the engineers found the records useful. I do not have confirmation of what they did with them.
 - **Word of mouth beat the app.** Many people never saw the app. Word of mouth and a local volunteer's Instagram reached more people than WhatsApp groups alone.
 
 There was one more case. A mayor's office was interested in extending the app to cover more of its region, but the national emergency agency required its own process, and that did not go ahead. I do not think that was a failure of anyone's good faith: it was an unprecedented event for them.
@@ -108,39 +127,37 @@ There was one more case. A mayor's office was interested in extending the app to
 
 **What worked**
 
-- **Speed.** Live in about 28 hours. In an emergency, a rough tool that exists beats a good tool that does not.
-- **A tight feedback loop.** Each day volunteers came back from the field with a quick download of what the app needed. Session recordings showed where people got stuck. I deployed changes within about 30 to 60 minutes.
-- **Completion rate.** Estimated completion of a started request went from nearly zero to 60 to 65% over the first days (an estimate, based on funnel views rather than a rigorous measurement) [TODO: pull the actual funnel numbers from PostHog]. Part of that came from recovering half-finished requests and backfilling them.
+- **Speed.** A first version in about 26 hours. In an emergency, a rough tool that exists beats a good tool that does not.
+- **A tight feedback loop.** Each day volunteers came back from the field with a quick download of what the app needed. Session recordings showed where people got stuck. I deployed changes within about 30 to 60 minutes. The quick-offer form is the clearest example: a funnel showed few offers were completed, and the shorter form shipped that evening.
+- **Completion rate.** Estimated completion of a started request went from nearly zero to 60 to 65% over the first days (an estimate, based on funnel views rather than a rigorous measurement). Part of that came from recovering half-finished requests and backfilling them.
 - **Field feedback over my own guesses.** I could not have prioritised alone. Volunteers disagreed: some found it wonderful and some found it overwhelming. Both mattered.
 - **Cheap infrastructure.** Hosting cost was close to nothing, and we did not have to ration usage.
 
 **What did not**
 
-- **Reach.** Dead phones, no coverage, and a significant share of people with no handset. An app cannot reach the people it cannot reach. We worked on offline maps and content, but it was not complete.
+- **Reach.** Dead phones, no coverage, and a significant share of people with no handset. An app cannot reach the people it cannot reach. We added an offline shell and a submission queue, but offline maps and content were not complete.
 - **Closing the loop.** Volunteers did not check off needs as done, so the data went stale. I could not tell fulfilled from outstanding.
 - **Overlapping leadership.** Several volunteer groups had separate lists. There were conflicting volunteer lists, some over-served areas, and reports of supplies being held back while others went unreached. Software exposed the problem but could not fix it.
 - **Scope pressure.** Every request arrived as urgent. Tracking each volunteer vehicle seemed valuable until the field said group deliveries mattered more. Each extra field made the form harder for people who could barely read on a phone.
-- **Mapping.** Satellite imagery was reportedly eight to ten years old, and many homes have no address. A visiting engineer estimated that remapping the whole area could cost about $2,500 [TODO: source].
-- **Ideas not built.** A what3words-style location code for volunteers who lose signal mid-route, a mesh network, and disease tracking after the rains and mosquitoes. None were implemented. Weather was only partly integrated.
+- **Mapping.** Satellite imagery was reportedly eight to ten years old, and many homes have no address. A visiting engineer estimated that remapping the whole area could cost about $2,500.
+- **Ideas not built.** A what3words-style location code for volunteers who lose signal mid-route, a mesh network, and disease tracking after the rains and mosquitoes. None were implemented.
 
 ## Lessons for building relief tech fast
 
-1. **Start with matching, expect assessment.** Within minutes of emergencies being met, the next need is damage assessment. Plan the data model for both from day one.
+1. **Start with matching, expect assessment.** Once the first needs are met, the next need is damage assessment. Plan the data model for both from day one.
 2. **Choose a distribution channel people already use.** For us that was WhatsApp, and word of mouth.
-3. **Translate at read time, not at build time.** User-generated content in one language read by volunteers in another is the normal case.
+3. **Translate what people type, not only the interface.** User-generated content in one language read by volunteers in another is the normal case.
 4. **Instrument from the first hour, with privacy.** Session recordings and funnels told me what to fix. Keep personal data out of analytics.
 5. **Design for the least literate, least connected user.** Short forms, voice input, offline-first maps.
 6. **Plan for decay.** Offers and requests need expiry, and someone needs an easy way to mark them done.
-7. **Be a fast listener.** Being on the ground (my mother) while the engineer is at the keyboard (me) is worth more than either alone.
+7. **Pair the listener with the builder.** Being on the ground (my mother) while the engineer is at the keyboard (me) is worth more than either alone.
 8. **Do not fight the official process.** Government agencies have their own procedures. Build something that exports to them (we built CSV export) rather than competing.
 9. **Keep records.** Commit history, deployment history and database records are the story later.
 10. **Expect the long tail.** The first-responder phase lasts days; recovery lasts months.
 
 ## What is next
 
-- Recovery is still under way. Reported figures I have not verified: about 250 houses overwhelmed on one island, many people still in temporary shelters nine to ten weeks later, and an estimate of roughly 4,000 homes needing repair before reoccupation [TODO: verify all three against an official source or leave out]. Public schools in the area have been closed since 9 October, reportedly until March.
-- The app is moving from an emergency tool toward a recovery and documentation tool. We now have a dedicated space for the project's records, and a dashboard and worker that run it [TODO: describe current state].
+- Recovery is still under way. Reported figures I have not verified: about 250 houses overwhelmed on one island, many people still in temporary shelters nine to ten weeks later, and an estimate of roughly 4,000 homes needing repair before reoccupation. Public schools in the area have been closed since 9 October, reportedly until March.
+- The app is moving from an emergency tool toward a recovery and documentation tool: house registration, inspections linked to each house, and work groups.
 - Open questions: updated mapping of the area, offline-first field work (an outbox for volunteers), a template that could be spun up for the next disaster, and the right way to work alongside official agencies.
-- I am also writing a first-person account and a separate postmortem. [TODO: link when ready.]
-
-[TODO: add a short thanks section, using roles only, after checking who agrees to be named.]
+- I am also writing a first-person account and a separate postmortem.
