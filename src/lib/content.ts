@@ -1,62 +1,117 @@
-import { getClient, sanityEnabled } from './sanity';
-import { aboutQuery, essayBySlugQuery, essayListQuery, essaySlugsQuery, settingsQuery } from './queries';
-import { readingMinutes, wordCount } from './pt';
-import type { AboutPage, Essay, EssaySummary, SiteSettings } from './types';
-import placeholderEssay from '../fixtures/placeholder-essay.json';
-import placeholderAbout from '../fixtures/about.json';
-import placeholderSettings from '../fixtures/settings.json';
+import { createReader } from '@keystatic/core/reader';
+import keystaticConfig from '../../keystatic.config';
+import { readingMinutes, wordCount } from './markdoc';
 
 /*
- * All content reads go through here. With no Sanity project configured
- * (PUBLIC_SANITY_PROJECT_ID unset), the site renders the bundled placeholder
- * fixtures so it runs out of the box.
+ * All content reads go through here, at build time, straight from the files in
+ * src/content. Drafts show in `pnpm dev` and in preview builds of other branches,
+ * never in production builds of main.
  */
 
-const fixtureEssays = [placeholderEssay as unknown as Essay];
+const reader = createReader(process.cwd(), keystaticConfig);
+
+const branch = process.env.WORKERS_CI_BRANCH;
+export const showDrafts = import.meta.env.DEV || process.env.SHOW_DRAFTS === '1' || Boolean(branch && branch !== 'main');
+
+export interface EssaySummary {
+  slug: string;
+  title: string;
+  summary: string;
+  publishedAt: string;
+  draft: boolean;
+  readingMinutes: number;
+}
+
+const byDateDesc = <T,>(get: (x: T) => string) => (a: T, b: T) => get(b).localeCompare(get(a));
 
 export async function getEssays(): Promise<EssaySummary[]> {
-  if (!sanityEnabled) {
-    return fixtureEssays.map((e) => ({
-      _id: e._id, title: e.title, slug: e.slug, summary: e.summary, publishedAt: e.publishedAt,
-      isPlaceholder: e.isPlaceholder, readingMinutes: readingMinutes(wordCount(e.body)),
-    }));
-  }
-  const rows = await getClient().fetch<(Omit<EssaySummary, 'readingMinutes'> & { words: number })[]>(essayListQuery);
-  // `words` here is the character count of the body text; ~5.7 characters per English word incl. spaces.
-  return rows.map(({ words, ...r }) => ({ ...r, readingMinutes: readingMinutes(Math.round((words || 0) / 5.7)) }));
+  const all = await reader.collections.essays.all();
+  const list = await Promise.all(
+    all
+      .filter((e) => showDrafts || !e.entry.draft)
+      .map(async ({ slug, entry }) => ({
+        slug,
+        title: entry.title,
+        summary: entry.summary,
+        publishedAt: entry.publishedAt ?? '',
+        draft: entry.draft,
+        readingMinutes: readingMinutes(wordCount((await entry.body()).node)),
+      })),
+  );
+  return list.sort(byDateDesc((e) => e.publishedAt));
 }
 
-export async function getEssaySlugs(): Promise<string[]> {
-  if (!sanityEnabled) return fixtureEssays.map((e) => e.slug);
-  return getClient().fetch<string[]>(essaySlugsQuery);
+export async function getEssay(slug: string) {
+  const entry = await reader.collections.essays.read(slug);
+  if (!entry || (entry.draft && !showDrafts)) return null;
+  return { ...entry, slug, body: (await entry.body()).node };
+}
+export type Essay = NonNullable<Awaited<ReturnType<typeof getEssay>>>;
+
+export async function getTalks() {
+  const all = await reader.collections.talks.all();
+  return all
+    .filter((t) => showDrafts || !t.entry.draft)
+    .map(({ slug, entry }) => ({ ...entry, slug }))
+    .sort(byDateDesc((t) => t.date ?? ''));
 }
 
-export async function getEssay(slug: string): Promise<Essay | null> {
-  if (!sanityEnabled) return fixtureEssays.find((e) => e.slug === slug) ?? null;
-  return getClient().fetch<Essay | null>(essayBySlugQuery, { slug });
+export async function getTalk(slug: string) {
+  const entry = await reader.collections.talks.read(slug);
+  if (!entry || (entry.draft && !showDrafts)) return null;
+  return { ...entry, slug, slides: (await entry.slides()).node };
 }
+export type Talk = NonNullable<Awaited<ReturnType<typeof getTalk>>>;
 
-export async function getAbout(): Promise<AboutPage> {
-  if (!sanityEnabled) return placeholderAbout as unknown as AboutPage;
-  const about = await getClient().fetch<AboutPage | null>(aboutQuery);
-  return about ?? { title: 'About', body: [] };
+export interface SiteSettings {
+  title: string;
+  tagline: string;
+  description: string;
+  authorName: string;
+  email: string;
+  xUrl: string | null;
+  linkedinUrl: string | null;
+  githubUrl: string | null;
 }
 
 let settingsCache: Promise<SiteSettings> | null = null;
 export function getSettings(): Promise<SiteSettings> {
-  settingsCache ??= (async () => {
-    const fallback = placeholderSettings as unknown as SiteSettings;
-    if (!sanityEnabled) return fallback;
-    const s = await getClient().fetch<Partial<SiteSettings> | null>(settingsQuery);
-    return {
-      title: s?.title || 'Maximillian Phelps',
-      description: s?.description || '',
-      authorName: s?.authorName || 'Maximillian Phelps',
-      intro: s?.intro || [],
-      xUrl: s?.xUrl ?? null,
-      linkedinUrl: s?.linkedinUrl ?? null,
-      defaultSocialImage: s?.defaultSocialImage ?? null,
-    };
-  })();
+  settingsCache ??= reader.singletons.settings.read().then((s) => ({
+    title: s?.title || 'Maximillian Phelps',
+    tagline: s?.tagline ?? '',
+    description: s?.description ?? '',
+    authorName: s?.authorName || 'Maximillian Phelps',
+    email: s?.email ?? '',
+    xUrl: s?.xUrl ?? null,
+    linkedinUrl: s?.linkedinUrl ?? null,
+    githubUrl: s?.githubUrl ?? null,
+  }));
   return settingsCache;
 }
+
+export async function getAbout() {
+  const about = await reader.singletons.about.read();
+  return {
+    title: about?.title || 'About',
+    description: about?.description ?? '',
+    body: about ? (await about.body()).node : undefined,
+  };
+}
+
+export async function getConnect() {
+  const c = await reader.singletons.connect.read();
+  return {
+    title: c?.title || 'Connect',
+    headshot: c?.headshot ?? null,
+    headshotAlt: c?.headshotAlt ?? '',
+    location: c?.location ?? '',
+    links: (c?.links ?? []).filter((l) => l.label && l.url),
+    cards: (c?.cards ?? []).filter((x) => x.title),
+    topics: (c?.topics ?? []).filter((t) => t.title),
+    bio: c?.bio ?? '',
+    intro: c ? (await c.intro()).node : undefined,
+  };
+}
+
+/** True when text is obviously sample content that still needs replacing. */
+export const isPlaceholder = (text: string | null | undefined) => Boolean(text && /\[placeholder\]/i.test(text));

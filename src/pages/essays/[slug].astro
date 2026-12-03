@@ -1,19 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import EssayView from '../../components/EssayView.astro';
-import { getEssay, getEssaySlugs, getSettings } from '../../lib/content';
-import { imageAttrs } from '../../lib/image';
+import { getEssay, getEssays, getSettings, isPlaceholder } from '../../lib/content';
 
 export async function getStaticPaths() {
-  const slugs = await getEssaySlugs();
-  return slugs.map((slug) => ({ params: { slug } }));
+  return (await getEssays()).map((e) => ({ params: { slug: e.slug } }));
 }
 
-const { slug } = Astro.params;
-const essay = await getEssay(slug!);
-if (!essay) return Astro.redirect('/404');
+const essay = (await getEssay(Astro.params.slug!))!;
 const settings = await getSettings();
-const ogImage = essay.socialImage?.asset ? imageAttrs(essay.socialImage).src.replace(/\?.*$/, '?w=1200&h=630&fit=crop&auto=format') : `/og/${essay.slug}.png`;
+const ogImage = `/og/${essay.slug}.png`;
 const url = new URL(`/essays/${essay.slug}/`, Astro.site).href;
 ---
 <Base
@@ -22,8 +18,8 @@ const url = new URL(`/essays/${essay.slug}/`, Astro.site).href;
   canonical={essay.canonicalUrl || url}
   ogImage={ogImage}
   ogType="article"
-  publishedAt={essay.publishedAt}
-  noindex={essay.isPlaceholder}
+  publishedAt={essay.publishedAt ?? undefined}
+  noindex={essay.draft || isPlaceholder(essay.summary)}
   jsonLd={{
     '@context': 'https://schema.org',
     '@type': 'Article',

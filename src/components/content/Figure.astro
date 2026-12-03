@@ -1,0 +1,14 @@
+---
+import Img from '../Img.astro';
+interface Props { src: string; alt?: string; caption?: string; credit?: string; wide?: boolean; number?: number }
+const { src, alt = '', caption, credit, wide, number } = Astro.props;
+---
+<figure class:list={['figure', { 'is-wide': wide }]} id={number ? `figure-${number}` : undefined}>
+  <Img src={src} alt={alt} />
+  {(caption || number || credit) && (
+    <figcaption>
+      {number && <span class="fig-label">Figure {number}.</span>} {caption}
+      {credit && <span class="credit">{credit}</span>}
+    </figcaption>
+  )}
+</figure>

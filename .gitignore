@@ -8,7 +8,4 @@ dist/
 !.env.example
 !.env.production
 .DS_Store
-studio/node_modules/
-studio/dist/
-studio/.sanity/
-seed/out/
+.og-test/

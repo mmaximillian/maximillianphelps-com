@@ -1,0 +1,6 @@
+---
+interface Props { id?: string; level: number }
+const { id, level } = Astro.props;
+const Tag = `h${Math.min(Math.max(level, 1), 4)}` as 'h1' | 'h2' | 'h3' | 'h4';
+---
+<Tag id={id}><slot /></Tag>

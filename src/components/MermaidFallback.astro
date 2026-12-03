@@ -1,0 +1,22 @@
+<script>
+  // Fallback only: if diagrams could not be pre-rendered at build time, render them in the browser.
+  const blocks = document.querySelectorAll<HTMLElement>('pre[data-mermaid]');
+  if (blocks.length) {
+    import('mermaid').then(({ default: mermaid }) => {
+      const dark = document.documentElement.dataset.theme === 'dark' ||
+        (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict', fontFamily: "'Literata Variable', Georgia, serif" });
+      blocks.forEach(async (el, i) => {
+        try {
+          const { svg } = await mermaid.render(`mm-client-${i}`, el.textContent ?? '');
+          const div = document.createElement('div');
+          div.className = 'mermaid-svg';
+          div.setAttribute('role', 'img');
+          div.setAttribute('aria-label', el.getAttribute('aria-label') ?? 'Diagram');
+          div.innerHTML = svg;
+          el.replaceWith(div);
+        } catch { /* leave the source visible */ }
+      });
+    });
+  }
+</script>

@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getTalks } from '../../lib/content';
+import { formatDate } from '../../lib/format';
+
+const talks = await getTalks();
+---
+<Base title="Talks" description="Talks and slides.">
+  <div class="container">
+    <header class="page-header"><h1>Talks</h1></header>
+    {talks.length === 0 ? (
+      <p class="empty">No talks yet.</p>
+    ) : (
+      <ul class="talk-list">
+        {talks.map((t) => (
+          <li>
+            <h2><a href={`/talks/${t.slug}/`}>{t.title}</a>{t.draft && <span class="draft-tag">Draft</span>}</h2>
+            <p class="meta">
+              {[t.event, t.location].filter(Boolean).join(', ')}{(t.event || t.location) && <span aria-hidden="true"> · </span>}
+              <time datetime={t.date}>{formatDate(t.date!)}</time>
+            </p>
+            {t.abstract && <p>{t.abstract}</p>}
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</Base>

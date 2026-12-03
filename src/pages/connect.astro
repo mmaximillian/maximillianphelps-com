@@ -1,0 +1,101 @@
+---
+import QRCode from 'qrcode';
+import Base from '../layouts/Base.astro';
+import Render from '../components/Render.astro';
+import Img from '../components/Img.astro';
+import { getConnect, getSettings, getTalks, isPlaceholder } from '../lib/content';
+import { prepare } from '../lib/markdoc';
+
+const [c, settings, talks] = await Promise.all([getConnect(), getSettings(), getTalks()]);
+const { content } = prepare(c.intro);
+const talkBySlug = new Map(talks.map((t) => [t.slug, t]));
+const pageUrl = new URL('/connect/', Astro.site).href;
+// QR code back to this page, drawn in the text colour so it works in both themes.
+const qr = (await QRCode.toString(pageUrl, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff00' } }))
+  .replace(/stroke="#000000"/g, 'stroke="currentColor"')
+  .replace(/^<svg /, '<svg role="img" aria-label="QR code linking to this page" ');
+
+const links = [
+  settings.email && { label: 'Email', url: `mailto:${settings.email}`, me: false },
+  settings.linkedinUrl && { label: 'LinkedIn', url: settings.linkedinUrl, me: true },
+  settings.xUrl && { label: 'X', url: settings.xUrl, me: true },
+  settings.githubUrl && { label: 'GitHub', url: settings.githubUrl, me: true },
+  ...c.links.map((l) => ({ label: l.label, url: l.url!, me: false })),
+].filter(Boolean) as { label: string; url: string; me: boolean }[];
+---
+<Base title={c.title} description={`Get in touch with ${settings.authorName}.`}>
+  <div class="container connect">
+    <header class="page-header connect-header">
+      {c.headshot && <div class="headshot"><Img src={c.headshot} alt={c.headshotAlt} eager /></div>}
+      <div>
+        <h1>{c.title}</h1>
+        {c.location && <p class="meta">{c.location}</p>}
+      </div>
+    </header>
+    {isPlaceholder(c.bio) && <p class="placeholder-banner"><strong>Placeholder.</strong> Fill this page in the CMS under Connect, and your links under Site settings.</p>}
+
+    <div class="prose"><Render node={content} /></div>
+
+    {links.length > 0 && (
+      <ul class="link-row" aria-label="Ways to reach me">
+        {links.map((l) => <li><a href={l.url} rel={l.me ? 'me noopener' : 'noopener'}>{l.label}</a></li>)}
+      </ul>
+    )}
+
+    {c.cards.length > 0 && (
+      <section aria-labelledby="what-label">
+        <h2 class="section-label" id="what-label">What I do</h2>
+        <ul class="cards">
+          {c.cards.map((card) => (
+            <li class="card">
+              <h3>{card.url ? <a href={card.url}>{card.title}</a> : card.title}</h3>
+              {card.body && <p>{card.body}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {c.topics.length > 0 && (
+      <section aria-labelledby="topics-label">
+        <h2 class="section-label" id="topics-label">Speaking topics</h2>
+        <ul class="topics">
+          {c.topics.map((t) => {
+            const talk = t.talk ? talkBySlug.get(t.talk) : undefined;
+            return <li>{t.title}{talk && <> · <a href={`/talks/${talk.slug}/`}>{talk.title}</a></>}</li>;
+          })}
+        </ul>
+      </section>
+    )}
+
+    {c.bio && (
+      <section aria-labelledby="bio-label">
+        <h2 class="section-label" id="bio-label">Bio for organisers</h2>
+        <blockquote class="bio" id="bio-text"><p>{c.bio}</p></blockquote>
+        <p class="bio-actions">
+          <button type="button" class="button" data-copy="bio-text" hidden>Copy bio</button>
+          {c.headshot && <a href={c.headshot} download>Download headshot</a>}
+        </p>
+      </section>
+    )}
+
+    <section class="qr-block" aria-labelledby="qr-label">
+      <h2 class="section-label" id="qr-label">This page</h2>
+      <div class="qr" set:html={qr} />
+      <p class="meta">{pageUrl.replace(/^https:\/\//, '').replace(/\/$/, '')}</p>
+    </section>
+  </div>
+</Base>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    const target = document.getElementById(btn.dataset.copy!);
+    if (!target || !navigator.clipboard) return;
+    btn.hidden = false;
+    btn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(target.innerText.trim());
+      const label = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = label; }, 1600);
+    });
+  });
+</script>

@@ -1,3 +1,5 @@
-# Copy to .dev.vars for local runs of on-demand routes (draft previews) with `pnpm preview`.
-# Never commit .dev.vars.
-SANITY_API_READ_TOKEN=
+# Copy to .dev.vars to try the GitHub-backed CMS locally with `pnpm preview` (port 8787).
+# Never commit .dev.vars. In production these are Worker secrets (`wrangler secret put …`).
+KEYSTATIC_GITHUB_CLIENT_ID=
+KEYSTATIC_GITHUB_CLIENT_SECRET=
+KEYSTATIC_SECRET=

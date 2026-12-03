@@ -1,35 +1,36 @@
 ---
 import Base from '../layouts/Base.astro';
-import { PortableText } from 'astro-portabletext';
-import Link from '../components/pt/Link.astro';
 import { getEssays, getSettings } from '../lib/content';
-import { formatDate } from '../lib/format';
+import { formatShortDate } from '../lib/format';
 
 const [settings, essays] = await Promise.all([getSettings(), getEssays()]);
+// Group by year, newest first.
+const years = new Map<string, typeof essays>();
+for (const e of essays) {
+  const y = e.publishedAt.slice(0, 4);
+  years.set(y, [...(years.get(y) ?? []), e]);
+}
 ---
 <Base jsonLd={{ '@context': 'https://schema.org', '@type': 'WebSite', name: settings.title, url: Astro.site?.href, author: { '@type': 'Person', name: settings.authorName } }}>
   <div class="container">
-    <section class="intro" aria-label="Introduction">
-      <PortableText value={settings.intro} components={{ mark: { link: Link } }} />
-    </section>
-
-    <section aria-labelledby="essays-label">
-      <h2 class="section-label" id="essays-label">Essays</h2>
-      {essays.length === 0 ? (
-        <p class="empty">Nothing published yet.</p>
-      ) : (
-        <ol class="essay-list" reversed>
-          {essays.map((e) => (
-            <li>
-              <a href={`/essays/${e.slug}/`}>
-                <h3>{e.title}</h3>
-                <p>{e.summary}</p>
-                <p class="meta"><time datetime={e.publishedAt}>{formatDate(e.publishedAt)}</time> · {e.readingMinutes} min read</p>
-              </a>
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
+    <h1 class="visually-hidden">Writing</h1>
+    {essays.length === 0 ? (
+      <p class="empty">Nothing published yet.</p>
+    ) : (
+      [...years].map(([year, list]) => (
+        <section class="year" aria-labelledby={`y${year}`}>
+          <h2 class="year-label" id={`y${year}`}>{year}</h2>
+          <ul class="post-list">
+            {list.map((e) => (
+              <li>
+                <a href={`/essays/${e.slug}/`}>{e.title}</a>
+                {e.draft && <span class="draft-tag">Draft</span>}
+                <time datetime={e.publishedAt}>{formatShortDate(e.publishedAt)}</time>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    )}
   </div>
 </Base>

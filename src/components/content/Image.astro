@@ -1,0 +1,7 @@
+---
+// Plain Markdown image (![alt](src)). Figures with captions use Figure.astro.
+import Img from '../Img.astro';
+interface Props { src: string; alt?: string; title?: string }
+const { src, alt = '', title } = Astro.props;
+---
+<Img src={src} alt={alt} title={title} />

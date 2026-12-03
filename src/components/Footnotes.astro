@@ -1,8 +1,5 @@
 ---
-import { PortableText } from 'astro-portabletext';
-import Link from './pt/Link.astro';
-import Inline from './pt/Inline.astro';
-import type { Footnote } from '../lib/pt';
+import type { Footnote } from '../lib/markdoc';
 interface Props { footnotes: Footnote[] }
 const { footnotes } = Astro.props;
 ---
@@ -12,9 +9,7 @@ const { footnotes } = Astro.props;
     <ol>
       {footnotes.map((f) => (
         <li id={`fn-${f.number}`}>
-          {typeof f.text === 'string'
-            ? f.text
-            : <PortableText value={f.text} components={{ mark: { link: Link }, block: { normal: Inline } }} />}
+          {f.text}
           <a href={`#fnref-${f.number}`} class="fn-back" aria-label={`Back to reference ${f.number}`}>↩</a>
         </li>
       ))}

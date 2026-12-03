@@ -1,0 +1,33 @@
+---
+// A three.js scene (src/scenes). Without JS or WebGL it shows the description instead.
+interface Props { name?: string; caption?: string; alt?: string }
+const { name, caption, alt } = Astro.props;
+---
+<figure class="figure scene is-wide">
+  <div class="scene-frame" data-scene={name}>
+    <canvas aria-label={alt ?? 'Interactive 3D scene'} role="img"></canvas>
+    <p class="scene-fallback">{alt ?? 'Interactive 3D scene.'}</p>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<script>
+  import { loaders, type SceneName } from '../../scenes/registry';
+  const frames = document.querySelectorAll<HTMLElement>('.scene-frame[data-scene]');
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      const el = e.target as HTMLElement;
+      const load = loaders[el.dataset.scene as SceneName];
+      const canvas = el.querySelector('canvas');
+      if (!load || !canvas) continue;
+      load().then(({ mount }) => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+        mount(canvas, { reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, dark });
+        el.classList.add('is-live');
+      }).catch(() => {});
+    }
+  }, { rootMargin: '200px' });
+  frames.forEach((f) => io.observe(f));
+</script>

@@ -1,22 +1,18 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { getEssay, getEssaySlugs, getSettings } from '../../lib/content';
+import { getEssays, getSettings, getTalks } from '../../lib/content';
 import { renderOgImage } from '../../lib/og';
 
+// One share image per essay (/og/<slug>.png), per talk (/og/talk-<slug>.png), plus a default.
 export const getStaticPaths: GetStaticPaths = async () => {
-  const slugs = await getEssaySlugs();
-  return [{ params: { slug: 'default' } }, ...slugs.map((slug) => ({ params: { slug } }))];
+  const [essays, talks, s] = await Promise.all([getEssays(), getTalks(), getSettings()]);
+  return [
+    { params: { slug: 'default' }, props: { title: s.title, summary: s.tagline || s.description } },
+    ...essays.map((e) => ({ params: { slug: e.slug }, props: { title: e.title, summary: e.summary } })),
+    ...talks.map((t) => ({ params: { slug: `talk-${t.slug}` }, props: { title: t.title, summary: [t.event, t.subtitle].filter(Boolean).join(' · ') } })),
+  ];
 };
 
-export const GET: APIRoute = async ({ params, site }) => {
-  const host = new URL(site!).host;
-  let png: Buffer;
-  if (params.slug === 'default') {
-    const s = await getSettings();
-    png = await renderOgImage({ title: s.title, summary: s.description, footer: host });
-  } else {
-    const e = await getEssay(params.slug!);
-    if (!e) return new Response('Not found', { status: 404 });
-    png = await renderOgImage({ title: e.title, summary: e.summary, footer: host });
-  }
+export const GET: APIRoute = async ({ props, site }) => {
+  const png = await renderOgImage({ title: props.title, summary: props.summary, footer: new URL(site!).host });
   return new Response(new Uint8Array(png), { headers: { 'Content-Type': 'image/png' } });
 };

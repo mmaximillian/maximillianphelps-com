@@ -8,7 +8,7 @@ export async function GET(context: APIContext) {
     title: settings.title,
     description: settings.description,
     site: context.site!,
-    items: essays.map((e) => ({ title: e.title, description: e.summary, pubDate: new Date(e.publishedAt), link: `/essays/${e.slug}/` })),
+    items: essays.filter((e) => !e.draft).map((e) => ({ title: e.title, description: e.summary, pubDate: new Date(e.publishedAt), link: `/essays/${e.slug}/` })),
     customData: '<language>en</language>',
   });
 }

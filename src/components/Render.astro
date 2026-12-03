@@ -1,0 +1,38 @@
+---
+/*
+ * Renders a Markdoc tree. Plain HTML tags render as-is; custom blocks render to
+ * the matching component in ./content. Recursive via Astro.self.
+ */
+import type { RenderableTreeNode } from '@markdoc/markdoc';
+import Heading from './content/Heading.astro';
+import Image from './content/Image.astro';
+import Figure from './content/Figure.astro';
+import Chart from './content/Chart.astro';
+import Diagram from './content/Diagram.astro';
+import PullQuote from './content/PullQuote.astro';
+import Scene from './content/Scene.astro';
+import FootnoteRef from './content/FootnoteRef.astro';
+
+interface Props { node: RenderableTreeNode | RenderableTreeNode[] }
+const { node } = Astro.props;
+
+const components: Record<string, any> = { Heading, Image, Figure, Chart, Diagram, PullQuote, Scene, FootnoteRef };
+const list = Array.isArray(node) ? node : [node];
+const isTag = (n: any): n is { $$mdtype: 'Tag'; name: string; attributes: Record<string, any>; children: RenderableTreeNode[] } =>
+  n && typeof n === 'object' && n.$$mdtype === 'Tag';
+// External links open normally but get rel="noopener"; nothing opens a new tab.
+const attrsFor = (name: string, a: Record<string, any>) =>
+  name === 'a' && /^https?:/.test(a.href ?? '') ? { ...a, rel: 'noopener' } : a;
+---
+{list.map((n) => {
+  if (n === null || n === undefined || typeof n === 'boolean') return null;
+  if (typeof n === 'string' || typeof n === 'number') return n;
+  if (Array.isArray(n)) return <Astro.self node={n} />;
+  if (!isTag(n)) return null;
+  const C = components[n.name];
+  if (C) return <C {...n.attributes}>{n.children?.length ? <Astro.self node={n.children} /> : null}</C>;
+  if (n.name === 'Notes') return null;
+  const El = n.name as any;
+  const voids = ['br', 'hr', 'img', 'input', 'col', 'wbr'];
+  return voids.includes(n.name) ? <El {...n.attributes} /> : <El {...attrsFor(n.name, n.attributes)}>{n.children?.length ? <Astro.self node={n.children} /> : null}</El>;
+})}

@@ -2,16 +2,20 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "maximillianphelps-com",
   "account_id": "2ad06adb4371c6cc1ffe60b065fe874c",
-  "main": "@astrojs/cloudflare/entrypoints/server",
+  "main": "./src/worker.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
-  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page" },
+  // run_worker_first: the CMS routes, and "/" so src/worker.ts can send cms.maximillianphelps.com/ to the editor;
+  // every other static file is served straight from the asset store.
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/", "/keystatic", "/keystatic/*", "/api/*"] },
   "observability": { "enabled": true },
   // Public build-time values (PUBLIC_*) live in .env.production, which is committed.
-  // The one runtime secret, SANITY_API_READ_TOKEN, is set with `wrangler secret put SANITY_API_READ_TOKEN`.
+  // Runtime secrets for the CMS (KEYSTATIC_GITHUB_CLIENT_ID, KEYSTATIC_GITHUB_CLIENT_SECRET, KEYSTATIC_SECRET)
+  // are set with `wrangler secret put <NAME>`, never in this file.
   "vars": {},
   "routes": [
     { "pattern": "maximillianphelps.com", "custom_domain": true },
-    { "pattern": "www.maximillianphelps.com", "custom_domain": true }
+    { "pattern": "www.maximillianphelps.com", "custom_domain": true },
+    { "pattern": "cms.maximillianphelps.com", "custom_domain": true }
   ]
 }

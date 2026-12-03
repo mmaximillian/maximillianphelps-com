@@ -1,22 +1,18 @@
-import type { SanityImage } from './types';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { imageSize as measure } from 'image-size';
 
-const WIDTHS = [480, 720, 960, 1280, 1600, 2000];
+const cache = new Map<string, { width: number; height: number } | null>();
 
-function isSanityCdn(url: string) {
-  return url.startsWith('https://cdn.sanity.io/');
-}
-
-/** URL, srcset and intrinsic size for an image from Sanity or the local fixtures. */
-export function imageAttrs(image: SanityImage, maxWidth = 1600) {
-  const url = image.asset?.url ?? '';
-  const dims = image.asset?.metadata?.dimensions;
-  const width = dims?.width ?? 1600;
-  const height = dims?.height ?? 900;
-
-  if (!isSanityCdn(url)) return { src: url, srcset: undefined, width, height };
-
-  const widths = WIDTHS.filter((w) => w <= Math.min(width, maxWidth * 2));
-  const src = `${url}?w=${Math.min(width, maxWidth)}&auto=format&fit=max&q=80`;
-  const srcset = widths.map((w) => `${url}?w=${w}&auto=format&fit=max&q=80 ${w}w`).join(', ');
-  return { src, srcset: srcset || undefined, width, height };
+/** Width and height of an image in /public, or null for remote or unreadable images. */
+export function imageSize(src: string): { width: number; height: number } | null {
+  if (!src.startsWith('/')) return null;
+  if (cache.has(src)) return cache.get(src)!;
+  let result: { width: number; height: number } | null = null;
+  try {
+    const { width, height } = measure(readFileSync(join(process.cwd(), 'public', decodeURI(src))));
+    if (width && height) result = { width, height };
+  } catch { /* leave unsized */ }
+  cache.set(src, result);
+  return result;
 }

@@ -1,0 +1,5 @@
+---
+interface Props { number: number; note?: string }
+const { number } = Astro.props;
+---
+<sup class="fn-ref" id={`fnref-${number}`}><a href={`#fn-${number}`} aria-describedby="footnotes-label">{number}</a></sup>

@@ -1,0 +1,24 @@
+---
+import { renderMermaid } from '../../lib/mermaid';
+
+interface Props { code?: string; alt?: string; caption?: string; wide?: boolean; number?: number }
+const { code: raw = '', alt, caption, wide, number } = Astro.props;
+const code = raw.trim();
+const rendered = code ? await renderMermaid(code) : null;
+const label = alt ?? 'Diagram';
+// Mermaid adds its own aria-roledescription; we give the figure a readable description.
+const withLabel = (svg: string) => svg.replace(/^<svg /, `<svg role="img" aria-label="${label.replace(/"/g, '&quot;')}" `);
+---
+<figure class:list={['figure', 'mermaid-figure', { 'is-wide': wide }]} id={number ? `figure-${number}` : undefined}>
+  {rendered ? (
+    <div class="mermaid-svg">
+      <div class="mm-light" set:html={withLabel(rendered.light)} />
+      <div class="mm-dark" aria-hidden="true" set:html={rendered.dark} />
+    </div>
+  ) : (
+    <pre class="mermaid-source" data-mermaid aria-label={label}>{code}</pre>
+  )}
+  {(caption || number) && (
+    <figcaption>{number && <span class="fig-label">Figure {number}.</span>} {caption}</figcaption>
+  )}
+</figure>

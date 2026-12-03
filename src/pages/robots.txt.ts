@@ -4,7 +4,7 @@ export function GET({ site }: APIContext) {
   const body = [
     'User-agent: *',
     'Allow: /',
-    'Disallow: /preview/',
+    'Disallow: /keystatic',
     'Disallow: /api/',
     '',
     `Sitemap: ${new URL('/sitemap-index.xml', site).href}`,

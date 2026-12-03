@@ -1,21 +1,8 @@
 ---
-import { imageAttrs } from '../lib/image';
-import type { SanityImage } from '../lib/types';
-
-interface Props { image: SanityImage; sizes?: string; maxWidth?: number; eager?: boolean }
-const { image, sizes = '(min-width: 52rem) 52rem, 100vw', maxWidth = 1600, eager = false } = Astro.props;
-const { src, srcset, width, height } = imageAttrs(image, maxWidth);
+// Local image from /public. Reads its size at build time so the layout doesn't jump.
+import { imageSize } from '../lib/image';
+interface Props { src: string; alt: string; title?: string; eager?: boolean }
+const { src, alt, title, eager = false } = Astro.props;
+const size = imageSize(src);
 ---
-{src && (
-  <img
-    src={src}
-    srcset={srcset}
-    sizes={srcset ? sizes : undefined}
-    width={width}
-    height={height}
-    alt={image.alt ?? ''}
-    loading={eager ? 'eager' : 'lazy'}
-    decoding="async"
-    fetchpriority={eager ? 'high' : undefined}
-  />
-)}
+<img src={src} alt={alt} title={title} width={size?.width} height={size?.height} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />

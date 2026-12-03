@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+import Render from '../../components/Render.astro';
+import MermaidFallback from '../../components/MermaidFallback.astro';
+import { getTalk, getTalks, getSettings, isPlaceholder } from '../../lib/content';
+import { prepareSlides } from '../../lib/markdoc';
+import { renderMermaid } from '../../lib/mermaid';
+import { formatDate } from '../../lib/format';
+
+export async function getStaticPaths() {
+  return (await getTalks()).map((t) => ({ params: { slug: t.slug } }));
+}
+
+const talk = (await getTalk(Astro.params.slug!))!;
+const settings = await getSettings();
+const slides = prepareSlides(talk.slides);
+const hasClientMermaid = (await Promise.all(slides.flatMap((s) => s.diagrams).map((d) => renderMermaid(d)))).some((d) => d === null);
+const url = new URL(`/talks/${talk.slug}/`, Astro.site);
+const shortUrl = `${url.host}${url.pathname}`.replace(/\/$/, '');
+const total = slides.length;
+---
+<Base
+  title={talk.title}
+  description={talk.abstract || talk.subtitle || undefined}
+  ogImage={`/og/talk-${talk.slug}.png`}
+  noindex={talk.draft || isPlaceholder(talk.abstract)}
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'PresentationDigitalDocument',
+    name: talk.title,
+    description: talk.abstract,
+    dateCreated: talk.date,
+    author: { '@type': 'Person', name: settings.authorName, url: Astro.site?.href },
+    url: url.href,
+  }}
+>
+  <article class="container talk" data-deck={talk.slug} data-total={total}>
+    <header class="talk-header">
+      <p class="meta">
+        <a href="/talks/">Talks</a><span aria-hidden="true"> · </span>
+        {talk.eventUrl ? <a href={talk.eventUrl} rel="noopener">{talk.event}</a> : talk.event}
+        {talk.event && <span aria-hidden="true"> · </span>}
+        <time datetime={talk.date}>{formatDate(talk.date!)}</time>
+        {talk.location && <><span aria-hidden="true"> · </span>{talk.location}</>}
+        {talk.draft && <span class="draft-tag">Draft</span>}
+      </p>
+      <h1>{talk.title}</h1>
+      {talk.subtitle && <p class="summary">{talk.subtitle}</p>}
+      {talk.abstract && <p>{talk.abstract}</p>}
+      <p class="talk-actions">
+        <button type="button" class="button" data-present hidden>Present</button>
+        {talk.videoUrl && <a class="button-link" href={talk.videoUrl} rel="noopener">Watch the recording</a>}
+        <span class="follow">Follow along at <a href={url.pathname}>{shortUrl}</a></span>
+      </p>
+      <p class="deck-help" hidden>Arrow keys move between slides · F fullscreen · P presenter view · Esc exits</p>
+    </header>
+
+    <section class="deck" aria-label={`Slides, ${total} in all`}>
+      {slides.map((s, i) => (
+        <section class="slide" id={`${i + 1}`} aria-label={`Slide ${i + 1} of ${total}${s.title ? `: ${s.title}` : ''}`} data-index={i + 1}>
+          <div class="slide-inner">
+            <Render node={s.content} />
+          </div>
+          <a class="slide-number" href={`#${i + 1}`} aria-label={`Link to slide ${i + 1}`}>{i + 1} / {total}</a>
+          {s.notes && <aside class="slide-notes" hidden><Render node={s.notes} /></aside>}
+        </section>
+      ))}
+    </section>
+
+    <footer class="essay-end">
+      <p>Want the write-ups, or to have me speak? <a href="/connect/">Get in touch</a>.</p>
+      <p><a href="/talks/">← All talks</a></p>
+    </footer>
+  </article>
+  {hasClientMermaid && <MermaidFallback />}
+  <script>
+    import { initDeck } from '../../scripts/deck';
+    initDeck();
+  </script>
+</Base>
