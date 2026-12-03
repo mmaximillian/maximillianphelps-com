@@ -5,9 +5,9 @@
   "main": "./src/worker.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
-  // run_worker_first: the CMS routes, and "/" so src/worker.ts can send cms.maximillianphelps.com/ to the editor;
-  // every other static file is served straight from the asset store.
-  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/", "/keystatic", "/keystatic/*", "/api/*"] },
+  // run_worker_first: every request, so src/worker.ts can redirect http to https (the zone's Always Use HTTPS
+  // did not take effect). The worker hands static paths straight to the asset store, so they still skip Astro.
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": true },
   "observability": { "enabled": true },
   // Public build-time values (PUBLIC_*) live in .env.production, which is committed.
   // Runtime secrets for the CMS (KEYSTATIC_GITHUB_CLIENT_ID, KEYSTATIC_GITHUB_CLIENT_SECRET, KEYSTATIC_SECRET)
