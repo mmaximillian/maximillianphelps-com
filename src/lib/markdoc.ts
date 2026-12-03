@@ -83,6 +83,7 @@ export const markdocConfig: Config = {
     Diagram: tag('Diagram', { code: str, alt: str, caption: str, wide: bool, number: num }),
     PullQuote: tag('PullQuote', { text: str, attribution: str }),
     Scene: tag('Scene', { name: str, caption: str, alt: str }),
+    Presentation: tag('Presentation', { slides: str, src: str, title: str, caption: str }),
     Footnote: { render: 'FootnoteRef', inline: true, selfClosing: true, attributes: { note: str, number: num } },
     Notes: { render: 'Notes', attributes: {} },
   },

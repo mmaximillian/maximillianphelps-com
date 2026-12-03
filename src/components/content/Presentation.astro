@@ -1,0 +1,76 @@
+---
+/*
+ * An interactive reveal.js deck inside a post. Two ways to fill it:
+ *  - slides: Markdown written in the block (--- starts a new slide, -- a vertical one,
+ *    a line starting "Note:" begins speaker notes). Rendered by reveal.js in place.
+ *  - src: a link to a reveal.js deck hosted elsewhere (or under /decks/), shown in a frame.
+ * reveal.js only loads when the deck scrolls near the viewport. Without JS the
+ * Markdown slides show as plain text, and a hosted deck shows as a link.
+ */
+interface Props { slides?: string; src?: string; title?: string; caption?: string }
+const { slides, src, title, caption } = Astro.props;
+const label = title || 'Interactive presentation';
+---
+<figure class="figure rdeck is-wide">
+  {src ? (
+    <div class="rdeck-frame">
+      <iframe src={src} title={label} loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+    </div>
+  ) : (
+    <div class="rdeck-frame" data-reveal tabindex="0" role="region" aria-label={`${label}. Use the arrow keys to move between slides.`}>
+      <div class="reveal">
+        <div class="slides">
+          <section data-markdown data-separator="^\r?\n---\r?\n$" data-separator-vertical="^\r?\n--\r?\n$" data-separator-notes="^Note:">
+            <textarea data-template>{slides ?? ''}</textarea>
+          </section>
+        </div>
+      </div>
+      <pre class="rdeck-fallback">{slides}</pre>
+    </div>
+  )}
+  <figcaption>
+    {caption}
+    {src ? <a href={src} rel="noopener">Open the presentation</a> : <button type="button" class="rdeck-full" hidden>Full screen</button>}
+  </figcaption>
+</figure>
+<script>
+  const frames = document.querySelectorAll<HTMLElement>('.rdeck-frame[data-reveal]');
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      mount(e.target as HTMLElement).catch(() => {});
+    }
+  }, { rootMargin: '300px' });
+  frames.forEach((f) => io.observe(f));
+
+  async function mount(frame: HTMLElement) {
+    const [{ default: Reveal }, { default: Markdown }] = await Promise.all([
+      import('reveal.js'),
+      import('reveal.js/plugin/markdown'),
+      import('reveal.js/reveal.css'),
+    ]);
+    const deck = new Reveal(frame.querySelector<HTMLElement>('.reveal')!, {
+      embedded: true,
+      hash: false,
+      history: false,
+      // Arrow keys only drive the deck while it has focus (click or Tab into it), so they still scroll the page otherwise.
+      keyboardCondition: () => frame.contains(document.activeElement),
+      controls: true,
+      progress: true,
+      slideNumber: 'c/t',
+      transition: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'slide',
+      width: 960,
+      height: 540,
+      plugins: [Markdown],
+    });
+    await deck.initialize();
+    frame.classList.add('is-live');
+    const button = frame.closest('figure')?.querySelector<HTMLButtonElement>('.rdeck-full');
+    if (button && document.fullscreenEnabled) {
+      button.hidden = false;
+      button.addEventListener('click', () => { frame.requestFullscreen().then(() => frame.focus()).catch(() => {}); });
+      frame.addEventListener('fullscreenchange', () => deck.layout());
+    }
+  }
+</script>

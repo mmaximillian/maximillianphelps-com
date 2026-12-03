@@ -11,12 +11,13 @@ import Chart from './content/Chart.astro';
 import Diagram from './content/Diagram.astro';
 import PullQuote from './content/PullQuote.astro';
 import Scene from './content/Scene.astro';
+import Presentation from './content/Presentation.astro';
 import FootnoteRef from './content/FootnoteRef.astro';
 
 interface Props { node: RenderableTreeNode | RenderableTreeNode[] }
 const { node } = Astro.props;
 
-const components: Record<string, any> = { Heading, Image, Figure, Chart, Diagram, PullQuote, Scene, FootnoteRef };
+const components: Record<string, any> = { Heading, Image, Figure, Chart, Diagram, PullQuote, Scene, Presentation, FootnoteRef };
 const list = Array.isArray(node) ? node : [node];
 const isTag = (n: any): n is { $$mdtype: 'Tag'; name: string; attributes: Record<string, any>; children: RenderableTreeNode[] } =>
   n && typeof n === 'object' && n.$$mdtype === 'Tag';

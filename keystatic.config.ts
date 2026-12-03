@@ -66,6 +66,20 @@ const blocks = {
       alt: fields.text({ label: 'Description', description: 'What the scene shows, for screen readers.' }),
     },
   }),
+  Presentation: block({
+    label: 'Presentation (reveal.js)',
+    description: 'An interactive slide deck readers can click through. Write slides in Markdown here, or link a reveal.js deck hosted elsewhere.',
+    schema: {
+      title: fields.text({ label: 'Title', description: 'Names the deck for screen readers.' }),
+      slides: fields.text({
+        label: 'Slides (Markdown)',
+        description: 'Separate slides with a line containing only ---. Use -- for a slide below the current one. Lines after "Note:" are speaker notes. Leave empty if you use a link instead.',
+        multiline: true,
+      }),
+      src: fields.url({ label: 'Or: link to a hosted reveal.js deck', description: 'Shown in a frame instead of the Markdown slides.' }),
+      caption: fields.text({ label: 'Caption', multiline: true }),
+    },
+  }),
   Footnote: inline({
     label: 'Footnote',
     description: 'Numbered automatically and listed under Notes at the end.',

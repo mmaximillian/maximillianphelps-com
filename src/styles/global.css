@@ -741,3 +741,62 @@ pre.mermaid-source {
 /* Talk recordings */
 .video { position: relative; aspect-ratio: 16 / 9; margin: var(--space-6) 0; background: var(--bg-raised); border-radius: 6px; overflow: hidden; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* ---------- Presentations (reveal.js) ---------- */
+.rdeck-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+.rdeck-frame:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rdeck-frame:fullscreen { border: 0; border-radius: 0; aspect-ratio: auto; }
+.rdeck-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.rdeck-frame .reveal { position: absolute; inset: 0; visibility: hidden; }
+.rdeck-frame.is-live .reveal { visibility: visible; }
+.rdeck-fallback {
+  margin: 0; padding: var(--space-5); height: 100%; overflow: auto;
+  white-space: pre-wrap; font-family: var(--font); font-size: var(--text-sm); color: var(--ink-soft);
+}
+.rdeck-frame.is-live .rdeck-fallback { display: none; }
+.rdeck figcaption { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: baseline; justify-content: space-between; }
+.rdeck-full {
+  font: inherit; color: var(--ink-soft); background: none; cursor: pointer;
+  border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-1) var(--space-3);
+}
+.rdeck-full:hover { border-color: var(--link-line); }
+/* Theme: the site's own type and colours instead of a reveal.js theme file.
+   reveal.js marks the frame itself as .reveal-viewport, so the variables live on the figure. */
+.rdeck .reveal-viewport { background-color: var(--bg); color: var(--ink); }
+.rdeck {
+  --r-main-color: var(--ink);
+  --r-heading-color: var(--ink);
+  --r-link-color: var(--ink);
+  --r-link-color-hover: var(--chart-2);
+  --r-selection-background-color: var(--mark);
+  --r-main-font: var(--font);
+  --r-heading-font: var(--font);
+  --r-code-font: var(--font-mono);
+}
+.rdeck .reveal { font-family: var(--font); font-size: 34px; color: var(--ink); }
+.rdeck .reveal .slides { text-align: left; }
+.rdeck .reveal .slides section { line-height: 1.4; }
+.rdeck .reveal h1, .rdeck .reveal h2, .rdeck .reveal h3 {
+  font-family: var(--font); color: var(--ink); line-height: 1.15; font-weight: 600; margin: 0 0 0.5em; text-transform: none;
+}
+.rdeck .reveal h1 { font-size: 2.1em; }
+.rdeck .reveal h2 { font-size: 1.6em; }
+.rdeck .reveal h3 { font-size: 1.2em; }
+.rdeck .reveal p, .rdeck .reveal ul, .rdeck .reveal ol { margin: 0 0 0.6em; }
+.rdeck .reveal ul, .rdeck .reveal ol { padding-left: 1.2em; }
+.rdeck .reveal li + li { margin-top: 0.25em; }
+.rdeck .reveal a { color: inherit; text-decoration: underline; text-decoration-color: var(--link-line); }
+.rdeck .reveal img { max-width: 100%; max-height: 420px; border-radius: var(--radius); }
+.rdeck .reveal pre { font-size: 0.6em; background: var(--bg-raised); padding: 0.8em; border-radius: var(--radius); overflow: auto; }
+.rdeck .reveal code { font-family: var(--font-mono); }
+.rdeck .reveal blockquote { border-left: 3px solid var(--rule); padding-left: 0.8em; color: var(--ink-soft); font-style: italic; }
+.rdeck .reveal .controls { color: var(--ink-soft); }
+.rdeck .reveal .progress { color: var(--chart-2); }
+.rdeck .reveal .slide-number { right: auto; left: 10px; background: transparent; color: var(--muted); font-family: var(--font); font-size: 14px; }
