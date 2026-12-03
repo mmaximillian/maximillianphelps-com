@@ -1,0 +1,41 @@
+---
+title: Building a private relationship vault my agents can read
+summary: >-
+  A plain-markdown memory of the people in my life, with privacy zones, so AI
+  agents can help me keep in touch without seeing everything.
+publishedAt: 2026-12-03
+draft: true
+tags:
+  - local-first
+  - agents
+toc: auto
+---
+I'm bad at keeping in touch, and I had the same conversation with a lot of tools before admitting none of them fit. I wanted something that knew who I'd talked to, what I'd promised, and who I hadn't heard from in a while, without handing my messages to another company.
+
+So I'm building my own. It's a work in progress, and this is where it stands.
+
+## The idea
+
+In July 2026 I sketched a user-owned memory system: it would learn from my screen, contacts and messages, and keep everything on my own machine, encrypted. In late November I designed it properly, and it ended up much simpler than the sketch.
+
+## Plain files, linked
+
+Everything is markdown in a git repository. There are people, dated exchanges, promises ("threads"), trips, projects, and story outlines. Records link to each other, so the vault is also a graph: a person links to the exchanges they were in and the promises that came out of them.
+
+Each fact is tied to the date of its evidence. A newer fact outranks an older one, and nothing in the vault is treated as an instruction. It's history, not a rulebook.
+
+## Privacy zones
+
+The part I spent the most time on is who gets to see what. The vault is split into zones (my general network, a community project, work notes, and more personal material), and each zone can be encrypted separately.
+
+Agents get a single command-line tool with a fixed view. They can search, read a record, follow links, and see open promises and who I'm overdue to contact. They can suggest a correction, but it lands as a proposal for me to accept. They can't see the personal zones at all.
+
+## Filling it
+
+The hard part isn't the structure, it's getting history into it. So far I've backfilled from my contacts, message history and old AI chat exports, using a local model to summarise and link. [TODO: current counts, and how good the local-model output turned out to be.]
+
+## What's working, what isn't
+
+[TODO: what you actually use it for day to day. For example: drafting replies with real context, "who should I reach out to", finding a promise you forgot. And what still breaks (timeouts on big backfills, wrong people merged, etc.).]
+
+I'll write a follow-up once it's been in daily use for a while.

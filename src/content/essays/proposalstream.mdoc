@@ -1,0 +1,41 @@
+---
+title: What ProposalStream taught me about building for operations
+summary: >-
+  I built a tool to turn vendor proposals into contracts while working in
+  property management. It automated most of the work, and then the business
+  around it changed shape twice.
+publishedAt: 2026-12-03
+draft: true
+tags:
+  - building
+  - property management
+toc: auto
+---
+In 2024 I was working in property management, and a lot of my week went to the same job: take a vendor's proposal, pull out the scope, price and terms, and type them into a contract template. Every contract was a little different and every one was done by hand.
+
+So I started building a tool to do it.
+
+## The first prototype
+
+The first version was deliberately small: a CSV-backed interface, a mapping from proposal fields to template fields, PDF generation, and a "next contract" button so you could work through a stack of them. It was built in about two weeks in June 2024.
+
+Early on I had to work out where my job ended and the project began. I kept a work prototype separate from my own, and thought about IP before writing much code. [TODO: one line on how that resolved.]
+
+## Making it real
+
+By August I'd moved it to a proper stack (React, Node/Express and MongoDB), with jobs, vendors and contracts as first-class records and scope-of-work PDFs as input. By mid-September it was deployed and handling roughly 80% of contract prep for the cases it covered.
+
+Then the usual things happened. I went over the budget I'd set for outside developers, and basic pieces like in-app sign-up were still not done.
+
+## The pivot to vendors
+
+The more I talked to people, the clearer it was that the vendors (the commercial contractors sending the proposals) had the sharper pain, not the property managers receiving them. In late 2024 the project moved toward a consultancy for contractors: custom integrations, CRM hookups and instant quotes generated from their own pricing sheets.
+
+That version found customers. By July 2025 we'd closed three contractor subscriptions through cold calls and live demos, and the quote engine took turnaround from about 24 hours to about 3 minutes.
+
+## What I'd tell myself
+
+- Start with the person who loses money when the work is slow. For us that was the vendor, not the manager.
+- The automation was the easy part. Getting a business to change how it sends quotes is the real job.
+- A small, ugly, working prototype taught me more in two weeks than the brand, wireframes and pitch deck did.
+- [TODO: what happened to ProposalStream after mid-2025, and anything you'd do differently.]

@@ -1,0 +1,35 @@
+---
+title: Fine-tuning a small model on my own writing
+summary: >-
+  I trained a small local model on things I've actually written, so it can
+  draft in my voice. Notes on the setup and what I learned.
+publishedAt: 2026-12-03
+draft: true
+tags:
+  - local-first
+  - models
+toc: auto
+---
+Most AI drafts don't sound like me. They're too polished, too balanced, and full of words I'd never use. Prompting with style notes helps a bit, but I wanted to see what happens if a model actually learns from my writing.
+
+This is an experiment in progress, not a finished tool.
+
+## Choosing the data
+
+The obvious source was things I've sent: emails and notes. The less obvious problem was authorship. A lot of what's in my outbox isn't really mine: quoted replies, templates, text I pasted from somewhere, drafts an assistant wrote. So before training I built a review file of candidate samples and went through it by hand, keeping only what I actually wrote.
+
+Dictated text was out too. How I talk isn't how I write.
+
+## Training
+
+I used QLoRA on an open model, on my own machine, in November 2026. The first run stalled on a checkpoint download and had to be restarted. After that it finished and saved an adapter, which I wired into my local model setup next to the other models I use.
+
+[TODO: base model and size, number of samples, hardware, training time.]
+
+## Does it sound like me?
+
+[TODO: honest before/after. Same prompt, base model vs. fine-tune, and where it still slips.]
+
+## Next
+
+I've started preparing my X posts as a second dataset for a separate fine-tune, since short posts and emails are pretty different registers. [TODO: results once it's trained.]
