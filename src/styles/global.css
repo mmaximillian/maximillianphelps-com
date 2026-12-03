@@ -11,7 +11,7 @@
   --bg-raised: #f3f1ec;
   --ink: #262624;
   --ink-soft: #3b3a37;
-  --muted: #66635d;       /* 5.4:1 on --bg */
+  --muted: #55524c;       /* 7.4:1 on --bg */
   --rule: #e5e1d8;
   --link-line: #b3aea3;
   --focus: #1f4fbf;
@@ -65,7 +65,7 @@
     --bg-raised: #1d1c1a;
     --ink: #e7e3da;
     --ink-soft: #d6d2c8;
-    --muted: #a39e94;
+    --muted: #b5b0a5;
     --rule: #34322e;
     --link-line: #6f6b63;
     --focus: #8fb0ff;
@@ -83,7 +83,7 @@
   --bg-raised: #1d1c1a;
   --ink: #e7e3da;
   --ink-soft: #d6d2c8;
-  --muted: #a39e94;
+  --muted: #b5b0a5;
   --rule: #34322e;
   --link-line: #6f6b63;
   --focus: #8fb0ff;
@@ -249,7 +249,7 @@ html { scroll-behavior: smooth; }
 
 /* ---------- Home: one list of titles, grouped by year ---------- */
 .site-id { display: grid; gap: var(--space-1); }
-.site-tagline { margin: 0; font-size: var(--text-sm); color: var(--muted); }
+.site-tagline { margin: 0; font-size: var(--text-sm); color: var(--ink-soft); }
 .year { margin-top: var(--space-7); }
 .year-label {
   font-size: var(--text-sm);
