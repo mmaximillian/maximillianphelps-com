@@ -165,6 +165,7 @@ export default config({
       schema: {
         title: fields.text({ label: 'Site title', validation: { length: { min: 1 } } }),
         tagline: fields.text({ label: 'Tagline', description: 'One line under your name, e.g. what you are building now.' }),
+        headline: fields.text({ label: 'Headline', description: 'Opens the home page. Each line stands on its own.', multiline: true }),
         description: fields.text({ label: 'Description', description: 'For search results and share cards.', multiline: true }),
         authorName: fields.text({ label: 'Your name', validation: { length: { min: 1 } } }),
         email: fields.text({ label: 'Public email' }),

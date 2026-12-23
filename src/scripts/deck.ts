@@ -9,7 +9,10 @@
  */
 export function initDeck() {
   const article = document.querySelector<HTMLElement>('[data-deck]');
-  if (!article) return;
+  if (!article || article.dataset.ready) return;
+  article.dataset.ready = 'true';
+  // Everything listening on the window lets go when the reader moves to another page.
+  const leaving = new AbortController(), { signal } = leaving;
   const slides = [...article.querySelectorAll<HTMLElement>('.slide')];
   const total = slides.length;
   if (!total) return;
@@ -19,6 +22,8 @@ export function initDeck() {
   const channel = 'BroadcastChannel' in window ? new BroadcastChannel(`deck:${article.dataset.deck}`) : null;
   let index = Math.min(Math.max(Number(location.hash.slice(1)) || 1, 1), total);
   let presenting = false;
+
+  document.addEventListener('astro:before-swap', () => { leaving.abort(); channel?.close(); }, { once: true });
 
   const presentBtn = article.querySelector<HTMLButtonElement>('[data-present]');
   const help = article.querySelector<HTMLElement>('.deck-help');
@@ -116,7 +121,7 @@ export function initDeck() {
       case 'f': case 'F': if (!active) enter(); toggleFullscreen(); break;
       case 'p': case 'P': if (!isPresenter) { if (!presenting) enter(); openPresenter(); } break;
     }
-  });
+  }, { signal });
 
   // Click the right two thirds of a slide to advance, the left third to go back; swipe on touch.
   let touchX: number | null = null;
@@ -126,13 +131,13 @@ export function initDeck() {
     if ((ev.target as HTMLElement).closest('a, button, canvas, summary, details')) return;
     show(ev.clientX < innerWidth / 3 ? index - 1 : index + 1);
   });
-  document.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true, signal });
   document.addEventListener('touchend', (e) => {
     if (!presenting || touchX === null) return;
     const dx = e.changedTouches[0].clientX - touchX;
     if (Math.abs(dx) > 50) show(dx < 0 ? index + 1 : index - 1);
     touchX = null;
-  });
+  }, { signal });
 
   channel?.addEventListener('message', (e) => {
     if (typeof e.data?.index === 'number') show(e.data.index, false);
@@ -142,7 +147,7 @@ export function initDeck() {
     const n = Number(location.hash.slice(1));
     if (n && n !== index) show(n, true);
     if (n && !presenting && !isPresenter) slides[index - 1].scrollIntoView({ block: 'center' });
-  });
+  }, { signal });
 
   if (isPresenter) {
     document.documentElement.classList.add('deck-presenter');

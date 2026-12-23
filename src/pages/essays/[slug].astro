@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import EssayView from '../../components/EssayView.astro';
 import Toc from '../../components/Toc.astro';
+import { places } from '../../lib/places';
 import { prepare, shouldShowToc } from '../../lib/markdoc';
 import { getEssay, getEssays, getSettings, isPlaceholder } from '../../lib/content';
 
@@ -14,8 +15,10 @@ const settings = await getSettings();
 const ogImage = `/og/${essay.slug}.png`;
 const url = new URL(`/essays/${essay.slug}/`, Astro.site).href;
 const { headings } = prepare(essay.body);
+const rest = places.find((p) => p.works?.includes(`/essays/${essay.slug}/`))?.id;
 ---
 <Base
+  landscape={{ view: 'essay', rest }}
   title={essay.title}
   description={essay.summary}
   canonical={essay.canonicalUrl || url}

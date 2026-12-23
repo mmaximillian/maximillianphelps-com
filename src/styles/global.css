@@ -800,3 +800,112 @@ pre.mermaid-source {
 .rdeck .reveal .controls { color: var(--ink-soft); }
 .rdeck .reveal .progress { color: var(--chart-2); }
 .rdeck .reveal .slide-number { right: auto; left: 10px; background: transparent; color: var(--muted); font-family: var(--font); font-size: 14px; }
+
+/* ---------- The landscape ---------- */
+@property --clear { syntax: '<percentage>'; inherits: true; initial-value: 16%; }
+.landscape { position: relative; z-index: -1; height: 46svh; min-height: 18rem; overflow: hidden; opacity: 0; transition: opacity 600ms ease; }
+.landscape.is-live { opacity: 1; }
+html:not(.has-landscape) .landscape { display: none; }
+.landscape-stage { position: absolute; inset: 0 0 auto; height: 100%; overflow: hidden; }
+.landscape canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+.landscape canvas:active { cursor: grabbing; }
+.landscape-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.landscape-label, .landscape-walker { position: absolute; left: 0; top: 0; opacity: 0; }
+.landscape-label { transition: opacity 220ms ease, visibility 220ms; pointer-events: auto; font-family: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font-size: var(--text-xs); line-height: 1; color: var(--ink); white-space: nowrap; user-select: none; -webkit-user-select: none; }
+.landscape-label i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+.landscape-label b {
+  position: absolute; left: 0.6rem; top: -0.5em; font-weight: 500;
+  text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg), 0 0 6px var(--bg), 0 0 10px var(--bg);
+}
+.landscape-label b::before { content: ''; position: absolute; inset: -0.5rem -0.5rem -0.5rem -1rem; }
+.landscape-label.is-flipped b { left: auto; right: 0.6rem; }
+button.landscape-label:hover b { color: var(--chart-2); }
+span.landscape-label { pointer-events: none; }
+.landscape-label:focus-visible { outline: none; }
+.landscape-label:focus-visible b { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+.landscape-label.is-minor b { font-weight: 400; font-style: italic; }
+.landscape-label.is-region i { display: none; }
+.landscape-label b { transform-origin: 0 50%; transition: transform 260ms ease; }
+.landscape-label.is-flipped b { transform-origin: 100% 50%; }
+.landscape-label.is-active:not(.is-spot) b { font-weight: 600; transform: scale(1.14); }
+.landscape-walker { width: 0; height: 0; }
+.landscape-walker::before { content: ''; position: absolute; left: -5.5px; top: -5.5px; width: 11px; height: 11px; border-radius: 50%; background: var(--chart-2); box-shadow: 0 0 0 2.5px var(--bg); }
+
+/* Words on the home page */
+.headline { margin: var(--space-6) 0 0; font-size: var(--text-xl); line-height: 1.38; text-wrap: pretty; }
+.headline span { display: block; }
+.headline span + span { margin-top: var(--space-3); color: var(--muted); }
+
+.landscape-out {
+  position: absolute; right: clamp(1rem, 3vw, 2.5rem); bottom: clamp(0.75rem, 3vh, 2rem); z-index: 1;
+  font: inherit; font-size: var(--text-sm); color: var(--muted); background: none; border: 0; padding: var(--space-2) 0; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--link-line); text-underline-offset: 0.22em;
+  text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg), 0 0 10px var(--bg);
+}
+.landscape-out:hover { color: var(--ink); }
+.landscape-out[hidden] { display: none; }
+
+/* About: the same dot that walks the map marks the paragraph you've reached. */
+.walk-step { position: relative; }
+.walk-step::before { content: ''; position: absolute; left: -1.15rem; top: 0.62em; width: 7px; height: 7px; border-radius: 50%; background: var(--chart-2); opacity: 0; transform: scale(0.4); transition: opacity 260ms ease, transform 260ms ease; }
+.walk-step.is-here::before { opacity: 1; transform: none; }
+
+.deck-presenting .landscape, .deck-presenter .landscape { display: none !important; }
+.deck-presenting .shell { z-index: 10 !important; }
+
+/* The landscape paints behind the text but stays inside the page's own layer. */
+.has-landscape .shell { position: relative; z-index: 0; }
+
+/* Dusk: the paper changes with the light instead of snapping. */
+.has-landscape, .has-landscape body { transition: background-color 900ms ease, color 900ms ease; }
+
+@media (max-width: 63.99rem) {
+  .has-landscape .page { display: flex; flex-direction: column; }
+  /* The map opens large, then tucks up under the top of the screen until a strip is left. */
+  .landscape {
+    --canvas: min(64svh, 132vw); /* the same on every page, so moving between them never redraws at a new size */
+    --tall: var(--canvas);
+    --strip: 35svh;
+    order: -1; height: var(--tall); min-height: 0; margin-bottom: 0;
+    position: sticky; top: min(0px, var(--strip) - var(--tall)); z-index: 1;
+    overflow: visible; overflow-x: clip;
+    transition: opacity 600ms ease;
+  }
+  /* Its own sheet of paper: the map fades out at both ends, and words slip softly under its foot. */
+  .landscape-stage { background: var(--bg); box-shadow: 0 0.6rem 0.8rem 0.2rem var(--bg); transition: background-color 900ms ease, box-shadow 900ms ease; }
+  .landscape-stage::before, .landscape-stage::after { content: ''; position: absolute; inset: 0 0 auto; height: 5%; z-index: 1; background: linear-gradient(var(--bg), transparent); pointer-events: none; }
+  .landscape-stage::after { inset: auto 0 0; height: 10%; background: linear-gradient(transparent, var(--bg)); }
+  .landscape :is(canvas, .landscape-labels) { inset: 0 0 auto; height: var(--canvas); }
+  body[data-view='about'] .landscape { --tall: min(52svh, 110vw); }
+  body:is([data-view='talks'], [data-view='connect'], [data-view='essay'], [data-view='talk']) .landscape { --tall: 36svh; position: relative; top: 0; }
+  body:is([data-view='essay'], [data-view='talk']) .landscape { --tall: 29svh; }
+  .has-landscape :is(.page-header, .essay-header, .talk-header) { margin-top: var(--space-5); }
+  .has-landscape :is(.essay-header, .talk-header) { margin-top: var(--space-4); }
+  .has-landscape .site-header { padding-bottom: var(--space-2); }
+  .headline { margin-top: var(--space-4); }
+  .has-landscape .post-list li { justify-content: flex-start; }
+  .has-landscape .post-list :is(time, .post-meta) { flex-basis: 100%; margin-left: 0; }
+  .has-landscape .post-list .draft-tag { margin-left: 0; }
+  .walk-step::before { left: -0.85rem; width: 6px; height: 6px; }
+}
+@media (min-width: 64rem) {
+  .landscape { position: fixed; inset: 0 0 0 auto; width: 56vw; height: auto; transition: opacity 600ms ease, visibility 600ms, --clear 800ms cubic-bezier(0.3, 0.75, 0.2, 1); --fade: linear-gradient(90deg, transparent calc(var(--clear) - 3%), #000 calc(var(--clear) + 14%)); -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+  .landscape canvas { pointer-events: auto; }
+  .has-landscape .shell {
+    grid-template-columns: var(--rail) minmax(0, clamp(20rem, 29vw, 32rem));
+    column-gap: clamp(2rem, 3vw, 5rem);
+    justify-content: start;
+    padding-inline-start: max(clamp(2rem, 5vw, 7rem), (100vw - 104rem) / 2); /* very wide screens: words and map stay together */
+    pointer-events: none; /* the map behind stays draggable */
+  }
+  /* Articles keep the menu and left edge exactly where the lists have them, with room for wide figures. */
+  .has-landscape body:is([data-view='essay'], [data-view='talk']) .shell { grid-template-columns: var(--rail) minmax(0, var(--wide)); }
+  body:is([data-view='essay'], [data-view='talk']) .video { max-width: var(--measure); }
+  .landscape.is-receded, body:is([data-view='essay'], [data-view='talk']) .landscape.is-cramped { opacity: 0; visibility: hidden; }
+  body[data-view='home'] .walk-step::before { content: none; }
+  .has-landscape .shell > *, .landscape-out { pointer-events: auto; }
+  .has-landscape .home .post-list li { flex-wrap: wrap; column-gap: var(--space-3); row-gap: 0; }
+  .has-landscape .home .post-list li > a { flex: 1 1 60%; }
+  .has-landscape .home .post-list .post-meta { flex-basis: 100%; margin-left: 0; }
+}
+@media print { .landscape { display: none; } }

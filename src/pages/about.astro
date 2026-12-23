@@ -7,7 +7,7 @@ import { prepare } from '../lib/markdoc';
 const about = await getAbout();
 const { content } = prepare(about.body);
 ---
-<Base title={about.title} description={about.description || undefined}>
+<Base landscape={{ view: 'about' }} title={about.title} description={about.description || undefined}>
   <div class="container">
     <header class="page-header"><h1>{about.title}</h1></header>
     {isPlaceholder(about.description) && <p class="placeholder-banner"><strong>Placeholder.</strong> Replace this page in the CMS under About.</p>}

@@ -34,7 +34,7 @@ const label = title || 'Interactive presentation';
   </figcaption>
 </figure>
 <script>
-  const frames = document.querySelectorAll<HTMLElement>('.rdeck-frame[data-reveal]');
+  const decks: { destroy: () => void }[] = [];
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
@@ -42,14 +42,21 @@ const label = title || 'Interactive presentation';
       mount(e.target as HTMLElement).catch(() => {});
     }
   }, { rootMargin: '300px' });
-  frames.forEach((f) => io.observe(f));
+  // Now, and again on later arrivals: moving between pages doesn't reload them.
+  const watch = () => document.querySelectorAll<HTMLElement>('.rdeck-frame[data-reveal]:not(.is-live)').forEach((f) => io.observe(f));
+  watch();
+  document.addEventListener('astro:page-load', watch);
+  document.addEventListener('astro:before-swap', () => { io.disconnect(); decks.splice(0).forEach((d) => d.destroy()); });
 
   async function mount(frame: HTMLElement) {
-    const [{ default: Reveal }, { default: Markdown }] = await Promise.all([
+    const [{ default: Reveal }, { default: Markdown }, { default: css }] = await Promise.all([
       import('reveal.js'),
       import('reveal.js/plugin/markdown'),
-      import('reveal.js/reveal.css'),
+      import('reveal.js/reveal.css?inline'),
     ]);
+    if (!frame.isConnected) return;
+    // Added by hand because the page's head is replaced between pages.
+    if (!document.getElementById('reveal-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'reveal-css', textContent: css }));
     const deck = new Reveal(frame.querySelector<HTMLElement>('.reveal')!, {
       embedded: true,
       hash: false,
@@ -65,6 +72,7 @@ const label = title || 'Interactive presentation';
       plugins: [Markdown],
     });
     await deck.initialize();
+    decks.push(deck);
     frame.classList.add('is-live');
     const button = frame.closest('figure')?.querySelector<HTMLButtonElement>('.rdeck-full');
     if (button && document.fullscreenEnabled) {

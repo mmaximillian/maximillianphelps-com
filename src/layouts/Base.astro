@@ -2,6 +2,8 @@
 import '@fontsource-variable/literata/opsz.css';
 import '@fontsource-variable/literata/opsz-italic.css';
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Landscape from '../components/Landscape.astro';
 import Analytics from '../components/Analytics.astro';
 import { getSettings, showDrafts } from '../lib/content';
 
@@ -14,10 +16,12 @@ interface Props {
   publishedAt?: string;
   noindex?: boolean;
   jsonLd?: Record<string, unknown>;
+  /** Shows the landscape beside the page. `rest` is the place it settles on; the whole map if left out. */
+  landscape?: { view: 'home' | 'talks' | 'about' | 'connect' | 'essay' | 'talk'; rest?: string };
 }
 
 const settings = await getSettings();
-const { title, description = settings.description, canonical, ogImage, ogType = 'website', publishedAt, noindex = false, jsonLd } = Astro.props;
+const { title, description = settings.description, canonical, ogImage, ogType = 'website', publishedAt, noindex = false, jsonLd, landscape } = Astro.props;
 const pageTitle = title ? `${title} · ${settings.title}` : settings.title;
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL(ogImage ?? '/og/default.png', Astro.site).href;
@@ -60,9 +64,14 @@ const analyticsOn = import.meta.env.PROD && Boolean(import.meta.env.PUBLIC_POSTH
       // Apply a saved theme before first paint. Without JS the system preference applies.
       try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
     </script>
+    {/* Pages with the landscape swap in place, so the map never reloads. */}
+    {/* Our own animation takes the place of browser view transitions: see scripts/page-moves.ts. */}
+    {landscape && <script is:inline>document.startViewTransition = undefined;</script>}
+    {landscape && <ClientRouter fallback="swap" />}
+    {landscape && <script is:inline>if (window.WebGL2RenderingContext && window.DecompressionStream && !new URLSearchParams(location.search).has('presenter')) document.documentElement.classList.add('has-landscape');</script>}
     <slot name="head" />
   </head>
-  <body>
+  <body data-view={landscape?.view} data-rest={landscape?.rest}>
     <a class="skip-link" href="#main">Skip to content</a>
     {showDrafts && <p class="preview-bar">Preview build: drafts are visible here and marked “Draft”.</p>}
     <slot name="top" />
@@ -75,10 +84,10 @@ const analyticsOn = import.meta.env.PROD && Boolean(import.meta.env.PUBLIC_POSTH
         </div>
         <nav class="site-nav" aria-label="Main">
           <ul>
-            <li><a href="/" aria-current={current('/') ?? (path.startsWith('/essays') ? 'page' : undefined)}>Writing</a></li>
-            <li><a href="/talks/" aria-current={current('/talks')}>Talks</a></li>
-            <li><a href="/about/" aria-current={current('/about')}>About</a></li>
-            <li><a href="/connect/" aria-current={current('/connect')}>Connect</a></li>
+            <li><a href="/" data-astro-prefetch="viewport" aria-current={current('/') ?? (path.startsWith('/essays') ? 'page' : undefined)}>Writing</a></li>
+            <li><a href="/talks/" data-astro-prefetch="viewport" aria-current={current('/talks')}>Talks</a></li>
+            <li><a href="/about/" data-astro-prefetch="viewport" aria-current={current('/about')}>About</a></li>
+            <li><a href="/connect/" data-astro-prefetch="viewport" aria-current={current('/connect')}>Connect</a></li>
             <li><button class="theme-toggle" type="button" hidden aria-label="Switch colour theme">Theme</button></li>
           </ul>
         </nav>
@@ -91,6 +100,8 @@ const analyticsOn = import.meta.env.PROD && Boolean(import.meta.env.PUBLIC_POSTH
     <main id="main" tabindex="-1">
       <slot />
     </main>
+
+    {landscape && <Landscape />}
 
     <footer class="site-footer">
       <div class="container">
@@ -109,25 +120,35 @@ const analyticsOn = import.meta.env.PROD && Boolean(import.meta.env.PUBLIC_POSTH
 
     <script is:inline>
       (function () {
-        var btn = document.querySelector('.theme-toggle');
-        if (!btn) return;
         var root = document.documentElement;
         var mq = window.matchMedia('(prefers-color-scheme: dark)');
         function effective() { return root.dataset.theme || (mq.matches ? 'dark' : 'light'); }
         function label() {
+          var btn = document.querySelector('.theme-toggle');
+          if (!btn) return;
           var next = effective() === 'dark' ? 'light' : 'dark';
+          btn.hidden = false;
           btn.textContent = next === 'dark' ? 'Dark' : 'Light';
           btn.setAttribute('aria-label', 'Switch to ' + next + ' theme');
         }
-        btn.hidden = false;
         label();
-        btn.addEventListener('click', function () {
+        // Set up once; the main pages swap their contents without reloading.
+        if (window.__themeReady) return;
+        window.__themeReady = true;
+        document.addEventListener('click', function (e) {
+          if (!e.target.closest || !e.target.closest('.theme-toggle')) return;
           var next = effective() === 'dark' ? 'light' : 'dark';
           root.dataset.theme = next;
-          try { localStorage.setItem('theme', next); } catch (e) {}
+          try { localStorage.setItem('theme', next); } catch (err) {}
           label();
         });
         mq.addEventListener('change', label);
+        document.addEventListener('astro:before-swap', function (e) {
+          var to = e.newDocument.documentElement;
+          if (root.dataset.theme) to.dataset.theme = root.dataset.theme;
+          to.classList.toggle('has-landscape', root.classList.contains('has-landscape'));
+        });
+        document.addEventListener('astro:after-swap', label);
       })();
     </script>
     {analyticsOn && <Analytics />}

@@ -23,7 +23,7 @@ const links = [
   ...c.links.map((l) => ({ label: l.label, url: l.url!, me: false })),
 ].filter(Boolean) as { label: string; url: string; me: boolean }[];
 ---
-<Base title={c.title} description={`Get in touch with ${settings.authorName}.`}>
+<Base landscape={{ view: 'connect', rest: 'azuero' }} title={c.title} description={`Get in touch with ${settings.authorName}.`}>
   <div class="container connect">
     <header class="page-header connect-header">
       {c.headshot && <div class="headshot"><Img src={c.headshot} alt={c.headshotAlt} eager /></div>}
@@ -87,7 +87,8 @@ const links = [
   </div>
 </Base>
 <script>
-  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+  // Runs on every arrival, since moving between the main pages doesn't reload them.
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
     const target = document.getElementById(btn.dataset.copy!);
     if (!target || !navigator.clipboard) return;
     btn.hidden = false;
@@ -97,5 +98,5 @@ const links = [
       btn.textContent = 'Copied';
       setTimeout(() => { btn.textContent = label; }, 1600);
     });
-  });
+  }));
 </script>

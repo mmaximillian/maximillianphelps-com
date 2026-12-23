@@ -25,7 +25,7 @@ export function initAnalytics() {
       persistence: 'memory',
       disable_persistence: true,
       autocapture: false,
-      capture_pageview: true,
+      capture_pageview: 'history_change', // the main pages change without a reload
       capture_pageleave: true,
       disable_session_recording: true,
       disable_surveys: true,
@@ -35,6 +35,7 @@ export function initAnalytics() {
       ip: false,
     } as any);
     trackReadDepth(posthog);
+    document.addEventListener('astro:after-swap', () => trackReadDepth(posthog));
   };
   if ('requestIdleCallback' in window) requestIdleCallback(() => void start(), { timeout: 4000 });
   else setTimeout(() => void start(), 1500);
@@ -58,5 +59,6 @@ function trackReadDepth(posthog: { capture: (e: string, p?: Record<string, unkno
     if (seen.size === marks.length) window.removeEventListener('scroll', onScroll);
   };
   window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('astro:before-swap', () => window.removeEventListener('scroll', onScroll), { once: true });
   onScroll();
 }

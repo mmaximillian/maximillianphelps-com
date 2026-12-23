@@ -1,6 +1,8 @@
 <script>
   // Fallback only: if diagrams could not be pre-rendered at build time, render them in the browser.
-  const blocks = document.querySelectorAll<HTMLElement>('pre[data-mermaid]');
+  const render = () => {
+  const blocks = document.querySelectorAll<HTMLElement>('pre[data-mermaid]:not([data-seen])');
+  blocks.forEach((el) => { el.dataset.seen = ''; });
   if (blocks.length) {
     import('mermaid').then(({ default: mermaid }) => {
       const dark = document.documentElement.dataset.theme === 'dark' ||
@@ -19,4 +21,7 @@
       });
     });
   }
+  };
+  render();
+  document.addEventListener('astro:page-load', render);
 </script>

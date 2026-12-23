@@ -5,6 +5,7 @@ import MermaidFallback from '../../components/MermaidFallback.astro';
 import { getTalk, getTalks, getSettings, isPlaceholder } from '../../lib/content';
 import { prepareSlides } from '../../lib/markdoc';
 import { renderMermaid } from '../../lib/mermaid';
+import { places } from '../../lib/places';
 import { formatDate } from '../../lib/format';
 
 export async function getStaticPaths() {
@@ -18,10 +19,12 @@ const hasClientMermaid = (await Promise.all(slides.flatMap((s) => s.diagrams).ma
 const url = new URL(`/talks/${talk.slug}/`, Astro.site);
 const shortUrl = `${url.host}${url.pathname}`.replace(/\/$/, '');
 const total = slides.length;
+const rest = places.find((p) => p.works?.includes(`/talks/${talk.slug}/`))?.id;
 // YouTube recordings get an inline player (privacy-enhanced domain); anything else is just a link.
 const ytId = talk.videoUrl?.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/)?.[1];
 ---
 <Base
+  landscape={{ view: 'talk', rest }}
   title={talk.title}
   description={talk.abstract || talk.subtitle || undefined}
   ogImage={`/og/talk-${talk.slug}.png`}
@@ -90,6 +93,8 @@ const ytId = talk.videoUrl?.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\
   {hasClientMermaid && <MermaidFallback />}
   <script>
     import { initDeck } from '../../scripts/deck';
+    // Now, and again on later arrivals: moving between pages doesn't reload them.
     initDeck();
+    document.addEventListener('astro:page-load', initDeck);
   </script>
 </Base>

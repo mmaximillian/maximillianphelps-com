@@ -66,6 +66,7 @@ export type Talk = NonNullable<Awaited<ReturnType<typeof getTalk>>>;
 export interface SiteSettings {
   title: string;
   tagline: string;
+  headline: string;
   description: string;
   authorName: string;
   email: string;
@@ -79,6 +80,7 @@ export function getSettings(): Promise<SiteSettings> {
   settingsCache ??= reader.singletons.settings.read().then((s) => ({
     title: s?.title || 'Maximillian Phelps',
     tagline: s?.tagline ?? '',
+    headline: s?.headline ?? '',
     description: s?.description ?? '',
     authorName: s?.authorName || 'Maximillian Phelps',
     email: s?.email ?? '',

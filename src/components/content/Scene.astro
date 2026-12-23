@@ -12,7 +12,7 @@ const { name, caption, alt } = Astro.props;
 </figure>
 <script>
   import { loaders, type SceneName } from '../../scenes/registry';
-  const frames = document.querySelectorAll<HTMLElement>('.scene-frame[data-scene]');
+  const stops: (() => void)[] = [];
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
@@ -24,10 +24,14 @@ const { name, caption, alt } = Astro.props;
       load().then(({ mount }) => {
         const root = document.documentElement;
         const dark = root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
-        mount(canvas, { reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, dark });
+        if (!canvas.isConnected) return;
+        stops.push(mount(canvas, { reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, dark }));
         el.classList.add('is-live');
       }).catch(() => {});
     }
   }, { rootMargin: '200px' });
-  frames.forEach((f) => io.observe(f));
+  const watch = () => document.querySelectorAll<HTMLElement>('.scene-frame[data-scene]:not(.is-live)').forEach((f) => io.observe(f));
+  watch();
+  document.addEventListener('astro:page-load', watch);
+  document.addEventListener('astro:before-swap', () => { io.disconnect(); stops.splice(0).forEach((stop) => stop()); });
 </script>

@@ -1,0 +1,28 @@
+---
+// The landscape: every place on the path, joined into one country. It stays on
+// screen while you move between the main pages, and each page steers it (see Base).
+// Pages are complete without it (no JS, no WebGL).
+---
+<div class="landscape" role="group" aria-label="Map of the places that made me" transition:persist="landscape">
+  <div class="landscape-stage">
+    <canvas aria-hidden="true"></canvas>
+    <div class="landscape-labels"></div>
+  </div>
+  <button class="landscape-out" type="button" hidden>Whole map</button>
+</div>
+<script>
+  import { initPageMoves } from '../scripts/page-moves';
+  const root = document.documentElement;
+  const el = document.querySelector<HTMLElement>('.landscape');
+  if (el && root.classList.contains('has-landscape')) {
+    // Text first: three.js and the terrain load once the page has settled.
+    const start = () => import('../scenes/landscape').then(({ mount }) => mount(el)).catch((err) => {
+      console.warn('Landscape unavailable:', err);
+      root.classList.remove('has-landscape');
+    });
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 800 });
+    else setTimeout(start, 200);
+  }
+
+  initPageMoves();
+</script>

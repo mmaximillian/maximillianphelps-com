@@ -2,10 +2,13 @@
 import Base from '../../layouts/Base.astro';
 import { getTalks } from '../../lib/content';
 import { formatDate } from '../../lib/format';
+import { places } from '../../lib/places';
 
 const talks = await getTalks();
+// The map waits where the latest talk was given.
+const rest = places.find((p) => talks[0] && p.works?.includes(`/talks/${talks[0].slug}/`))?.id;
 ---
-<Base title="Talks" description="Talks and slides.">
+<Base landscape={{ view: 'talks', rest }} title="Talks" description="Talks and slides.">
   <div class="container">
     <header class="page-header"><h1>Talks</h1></header>
     {talks.length === 0 ? (
@@ -14,7 +17,7 @@ const talks = await getTalks();
       <ul class="talk-list">
         {talks.map((t) => (
           <li>
-            <h2><a href={`/talks/${t.slug}/`}>{t.title}</a>{t.draft && <span class="draft-tag">Draft</span>}</h2>
+            <h2><a href={`/talks/${t.slug}/`} data-astro-prefetch="viewport">{t.title}</a>{t.draft && <span class="draft-tag">Draft</span>}</h2>
             <p class="meta">
               {[t.event, t.location].filter(Boolean).join(', ')}{(t.event || t.location) && <span aria-hidden="true"> · </span>}
               <time datetime={t.date}>{formatDate(t.date!)}</time>

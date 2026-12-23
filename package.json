@@ -14,6 +14,7 @@
     "check": "astro check",
     "deploy": "astro build && wrangler deploy",
     "deploy:preview": "astro build && wrangler versions upload",
+    "landscape:build": "node scripts/build-landscape.mts",
     "og:preview": "node scripts/og-preview.mts",
     "cms:setup": "PUBLIC_CMS_GITHUB=1 astro dev"
   },

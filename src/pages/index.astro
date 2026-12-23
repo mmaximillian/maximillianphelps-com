@@ -12,10 +12,10 @@ for (const e of essays) {
 }
 const recentTalks = talks.slice(0, 3);
 ---
-<Base jsonLd={{ '@context': 'https://schema.org', '@type': 'WebSite', name: settings.title, url: Astro.site?.href, author: { '@type': 'Person', name: settings.authorName } }}>
+<Base landscape={{ view: 'home' }} jsonLd={{ '@context': 'https://schema.org', '@type': 'WebSite', name: settings.title, url: Astro.site?.href, author: { '@type': 'Person', name: settings.authorName } }}>
   <div class="container home">
     <h1 class="visually-hidden">{settings.title}</h1>
-    {settings.description && <p class="lede">{settings.description}</p>}
+    {settings.headline && <p class="headline">{settings.headline.split('\n').filter((l) => l.trim()).map((l) => <span>{l}</span>)}</p>}
     <p class="more home-about"><a href="/about/">More about me →</a></p>
 
     <section aria-labelledby="writing-label">
@@ -29,7 +29,7 @@ const recentTalks = talks.slice(0, 3);
             <ul class="post-list">
               {list.map((e) => (
                 <li>
-                  <a href={`/essays/${e.slug}/`}>{e.title}</a>
+                  <a href={`/essays/${e.slug}/`} data-astro-prefetch="viewport">{e.title}</a>
                   {e.draft && <span class="draft-tag">Draft</span>}
                   <time datetime={e.publishedAt}>{formatShortDate(e.publishedAt)}</time>
                 </li>
@@ -46,7 +46,7 @@ const recentTalks = talks.slice(0, 3);
         <ul class="post-list">
           {recentTalks.map((t) => (
             <li>
-              <a href={`/talks/${t.slug}/`}>{t.title}</a>
+              <a href={`/talks/${t.slug}/`} data-astro-prefetch="viewport">{t.title}</a>
               {t.draft && <span class="draft-tag">Draft</span>}
               <span class="post-meta">{t.event ? `${t.event}, ` : ''}<time datetime={t.date}>{formatDate(t.date!)}</time></span>
             </li>
